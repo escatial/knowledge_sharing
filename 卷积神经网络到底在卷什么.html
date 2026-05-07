@@ -1,0 +1,2222 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>卷积神经网络到底在&#34;卷&#34;什么：从数学本质到应用实践的全面解析</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        .serif {
+            font-family: 'Playfair Display', serif;
+        }
+        .toc-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            height: 100vh;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 1000;
+            padding: 2rem 1.5rem;
+        }
+        .main-content {
+            margin-left: 320px;
+            min-height: 100vh;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        .hero-title {
+            grid-column: 1 / -1;
+            position: relative;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+            color: white;
+            padding: 4rem;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        .hero-visual {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 1rem;
+            padding: 2rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            position: relative;
+        }
+        .hero-summary {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .citation {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px dotted #3b82f6;
+        }
+        .citation:hover {
+            background-color: #eff6ff;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        .math-formula {
+            background: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #bfdbfe;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+        .toc-link {
+            display: block;
+            padding: 0.5rem 0;
+            color: #64748b;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            padding-left: 1rem;
+            transition: all 0.2s ease;
+        }
+        .toc-link:hover, .toc-link.active {
+            color: #3b82f6;
+            border-left-color: #3b82f6;
+            background-color: #eff6ff;
+            margin-left: -1.5rem;
+            padding-left: 2.5rem;
+        }
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+            margin: 4rem 0;
+            border-radius: 1px;
+        }
+        
+        /* Mermaid diagram styling */
+        .mermaid-container {
+            display: flex;
+            justify-content: center;
+            min-height: 300px;
+            max-height: 800px;
+            background: #ffffff;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mermaid-container .mermaid {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            cursor: grab;
+            transition: transform 0.3s ease;
+            transform-origin: center center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .mermaid-container .mermaid svg {
+            max-width: 100%;
+            height: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .mermaid-container .mermaid:active {
+            cursor: grabbing;
+        }
+
+        .mermaid-container.zoomed .mermaid {
+            height: 100%;
+            width: 100%;
+            cursor: grab;
+        }
+
+        .mermaid-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .mermaid-control-btn {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #374151;
+            font-size: 14px;
+            min-width: 36px;
+            height: 36px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mermaid-control-btn:hover {
+            background: #f8fafc;
+            border-color: #3b82f6;
+            color: #3b82f6;
+            transform: translateY(-1px);
+        }
+
+        .mermaid-control-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Responsive adjustments for mermaid controls */
+        @media (max-width: 1024px) {
+            .mermaid-control-btn:not(.reset-zoom) {
+                display: none;
+            }
+            .mermaid-controls {
+                top: auto;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+
+        /* Responsive adjustments for small screens */
+        @media (max-width: 768px) {
+            .toc-fixed {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-title {
+                padding: 2rem;
+            }
+            .hero-title h1 {
+                font-size: 2rem;
+            }
+            .hero-title p {
+                font-size: 1rem;
+            }
+            .hero-visual {
+                min-height: 200px;
+            }
+            .mermaid-container {
+                padding: 15px;
+            }
+        }
+
+        /* Additional adjustments for very small screens */
+        @media (max-width: 640px) {
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .hero-title {
+                padding: 1.5rem;
+            }
+            .hero-title h1 {
+                font-size: 1.75rem;
+            }
+            .hero-title p {
+                font-size: 0.9rem;
+            }
+            .hero-visual {
+                min-height: 150px;
+            }
+        }
+    </style>
+  <base target="_blank">
+</head>
+
+  <body class="bg-gray-50">
+    <!-- Fixed Table of Contents -->
+    <nav class="toc-fixed">
+      <h3 class="serif text-xl font-bold text-gray-800 mb-6">目录导航</h3>
+      <div class="space-y-2 text-sm">
+        <a href="#section-1" class="toc-link">1. &#34;卷&#34;的直观理解</a>
+        <a href="#section-1-1" class="toc-link ml-4">1.1 日常现象类比</a>
+        <a href="#section-1-2" class="toc-link ml-4">1.2 CNN中的本质含义</a>
+        <a href="#section-1-3" class="toc-link ml-4">1.3 与全连接网络对比</a>
+
+        <a href="#section-2" class="toc-link">2. 数学定义与计算过程</a>
+        <a href="#section-2-1" class="toc-link ml-4">2.1 严格数学卷积</a>
+        <a href="#section-2-2" class="toc-link ml-4">2.2 二维离散互相关</a>
+        <a href="#section-2-3" class="toc-link ml-4">2.3 完整计算流程</a>
+        <a href="#section-2-4" class="toc-link ml-4">2.4 计算复杂度分析</a>
+
+        <a href="#section-3" class="toc-link">3. 核心作用与原理</a>
+        <a href="#section-3-1" class="toc-link ml-4">3.1 层级特征提取</a>
+        <a href="#section-3-2" class="toc-link ml-4">3.2 两大核心机制</a>
+        <a href="#section-3-3" class="toc-link ml-4">3.3 归纳偏置</a>
+        <a href="#section-3-4" class="toc-link ml-4">3.4 反向传播</a>
+
+        <a href="#section-4" class="toc-link">4. 图像处理应用</a>
+        <a href="#section-4-1" class="toc-link ml-4">4.1 图像分类</a>
+        <a href="#section-4-2" class="toc-link ml-4">4.2 目标检测</a>
+        <a href="#section-4-3" class="toc-link ml-4">4.3 图像分割</a>
+        <a href="#section-4-4" class="toc-link ml-4">4.4 图像生成</a>
+
+        <a href="#section-5" class="toc-link">5. 自然语言处理应用</a>
+        <a href="#section-5-1" class="toc-link ml-4">5.1 一维卷积适配</a>
+        <a href="#section-5-2" class="toc-link ml-4">5.2 核心应用场景</a>
+        <a href="#section-5-3" class="toc-link ml-4">5.3 典型架构变体</a>
+        <a href="#section-5-4" class="toc-link ml-4">5.4 与其他架构对比</a>
+
+        <a href="#section-6" class="toc-link">6. 现代演进与未来趋势</a>
+        <a href="#section-6-1" class="toc-link ml-4">6.1 卷积核设计优化</a>
+        <a href="#section-6-2" class="toc-link ml-4">6.2 注意力机制融合</a>
+        <a href="#section-6-3" class="toc-link ml-4">6.3 跨模态拓展</a>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Hero Section with Bento Grid -->
+      <div class="container mx-auto px-8 py-12">
+        <div class="hero-grid">
+          <div class="hero-title">
+            <div class="absolute inset-0 opacity-10">
+              <img src="https://kimi-web-img.moonshot.cn/img/serokell.io/ad88715d34d058150c3dd54770060e3fc6958926.png" alt="神经网络抽象艺术背景" class="w-full h-full object-cover" size="wallpaper" aspect="wide" query="神经网络抽象背景" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+            </div>
+            <div class="relative z-10">
+              <h1 class="serif text-4xl font-bold mb-4 leading-tight">
+                卷积神经网络到底在
+                <span class="italic text-blue-300">&#34;卷&#34;</span>什么
+              </h1>
+              <p class="text-xl text-gray-200 leading-relaxed">
+                从数学本质到应用实践的全面解析
+              </p>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="text-center">
+              <i class="fas fa-network-wired text-6xl text-blue-400 mb-4"></i>
+              <h3 class="text-xl font-semibold mb-2">可学习的滑动窗口</h3>
+              <p class="text-gray-300">局部特征提取的自动化实现</p>
+            </div>
+          </div>
+
+          <div class="hero-summary">
+            <h3 class="serif text-xl font-bold mb-4 text-gray-800">核心洞察</h3>
+            <p class="text-gray-600 mb-4">
+              卷积神经网络的&#34;卷&#34;，本质上是一种<strong>可学习的滑动窗口局部扫描机制</strong>——用一个小型参数矩阵在输入数据上滑动，逐位置执行元素乘加运算，实现自动化的局部特征提取。
+            </p>
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div class="bg-blue-50 p-3 rounded-lg">
+                <div class="font-semibold text-blue-800">参数量缩减</div>
+                <div class="text-blue-600">从O(N²)降至O(K²)</div>
+              </div>
+              <div class="bg-purple-50 p-3 rounded-lg">
+                <div class="font-semibold text-purple-800">层级特征</div>
+                <div class="text-purple-600">从边缘到物体概念</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1: 直观理解 -->
+        <section id="section-1" class="mb-16">
+          <h2 class="serif text-3xl font-bold text-gray-800 mb-8">&#34;卷&#34;的直观理解：从生活类比到核心概念</h2>
+
+          <div id="section-1-1" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">日常现象中的&#34;卷积&#34;直觉</h3>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+              <div class="highlight-box">
+                <h4 class="font-semibold text-gray-800 mb-3">
+                  <i class="fas fa-volume-up text-blue-500 mr-2"></i>
+                  声音混响与回声效应
+                </h4>
+                <p class="text-gray-600 mb-4">
+                  当声波在封闭空间中传播时，会与各种表面发生反射，形成一系列延迟衰减的回声信号。人耳最终听到的声音是原始信号与无数反射信号的叠加结果。
+                </p>
+                <p class="text-sm text-gray-500">
+                  这一过程精确对应于卷积运算：原始声音作为输入，空间的反射特性构成系统的&#34;冲激响应&#34;，最终听觉体验是两者的卷积结果。
+                </p>
+              </div>
+
+              <div class="highlight-box">
+                <h4 class="font-semibold text-gray-800 mb-3">
+                  <i class="fas fa-image text-purple-500 mr-2"></i>
+                  图像模糊处理
+                </h4>
+                <p class="text-gray-600 mb-4">
+                  在图像编辑软件中应用高斯模糊时，每个像素的新值是其邻域窗口内所有像素值的加权平均，权重由高斯函数决定。
+                </p>
+                <p class="text-sm text-gray-500">
+                  这个权重分布构成的矩阵就是&#34;卷积核&#34;，当它在整幅图像上滑动时，每到一个位置执行加权求和，生成平滑后的图像。
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-lg">
+              <h4 class="font-semibold text-gray-800 mb-3">物理现象的数学抽象</h4>
+              <p class="text-gray-700">
+                这些日常现象深刻揭示了卷积的本质——<strong>一个系统对输入信号的持续性、分布式响应的累积效应</strong>。卷积神经网络正是将这一核心思想从时域信号处理迁移到了空间数据处理领域。
+              </p>
+            </div>
+          </div>
+
+          <div id="section-1-2" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">CNN中&#34;卷&#34;的本质含义</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">滑动窗口的局部扫描机制</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border mb-6">
+                <div class="flex items-center mb-4">
+                  <div class="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center mr-6">
+                    <img src="https://kimi-web-img.moonshot.cn/img/i-blog.csdnimg.cn/6a9a0fe4e061567ff2c85bb81e75cdfabf57e165.png" alt="3x3卷积核在输入特征图上滑动的示意图" class="w-24 h-24" size="small" aspect="square" style="linedrawing" query="卷积核滑动过程" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                  </div>
+                  <div>
+                    <p class="text-gray-700 mb-2">
+                      卷积核（如3×3矩阵）在输入特征图上进行&#34;滑动-计算-移动&#34;的循环过程：
+                    </p>
+                    <ul class="list-disc list-inside text-gray-600 space-y-1">
+                      <li>将卷积核放置在输入的局部区域</li>
+                      <li>执行逐元素乘法后求和，产生单个输出值</li>
+                      <li>按步长滑动到下一个位置，重复计算</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid md:grid-cols-3 gap-4">
+                <div class="bg-blue-50 p-4 rounded-lg text-center">
+                  <div class="text-2xl font-bold text-blue-600">3×3</div>
+                  <div class="text-sm text-gray-600">典型卷积核尺寸</div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg text-center">
+                  <div class="text-2xl font-bold text-green-600">1</div>
+                  <div class="text-sm text-gray-600">常见步长设置</div>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg text-center">
+                  <div class="text-2xl font-bold text-purple-600">O(K²)</div>
+                  <div class="text-sm text-gray-600">参数量复杂度</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">特征提取的自动化实现</h4>
+              <p class="text-gray-700 mb-4">
+                卷积神经网络通过将卷积核参数化为可学习的权重，实现了从原始像素到高级语义特征的<strong>端到端学习</strong>，彻底颠覆了传统图像处理依赖手工设计特征的模式。
+              </p>
+
+              <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-lg">
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-sm font-medium text-gray-600">传统方法</span>
+                  <i class="fas fa-arrow-right text-gray-400"></i>
+                  <span class="text-sm font-medium text-blue-600">CNN方法</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                  <div class="text-gray-600">
+                    <div>• 手工设计特征</div>
+                    <div>• SIFT、HOG描述子</div>
+                    <div>• 领域知识依赖</div>
+                  </div>
+                  <div class="text-blue-600">
+                    <div>• 自动学习特征</div>
+                    <div>• 数据驱动优化</div>
+                    <div>• 端到端训练</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-1-3" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">与全连接网络的关键对比</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">参数量的指数级缩减</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border mb-6">
+                <div class="grid md:grid-cols-2 gap-8">
+                  <div>
+                    <h5 class="font-semibold text-red-600 mb-3">全连接层</h5>
+                    <div class="math-formula">
+                      224×224×3×1000 = 150,528,000 参数
+                    </div>
+                    <p class="text-sm text-gray-600">约1.5亿个参数</p>
+                  </div>
+                  <div>
+                    <h5 class="font-semibold text-green-600 mb-3">卷积层</h5>
+                    <div class="math-formula">
+                      3×3×3×64 = 1,728 参数
+                    </div>
+                    <p class="text-sm text-gray-600">仅1,792个参数（含偏置）</p>
+                  </div>
+                </div>
+                <div class="mt-4 text-center">
+                  <div class="inline-flex items-center bg-yellow-100 px-4 py-2 rounded-full">
+                    <i class="fas fa-star text-yellow-600 mr-2"></i>
+                    <span class="font-semibold text-yellow-800">参数量相差超过8万倍</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">结构先验的引入</h4>
+              <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                  <h5 class="font-semibold text-blue-800 mb-2">局部相关性</h5>
+                  <p class="text-sm text-gray-600">相邻像素强相关，远距像素弱相关</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg">
+                  <h5 class="font-semibold text-green-800 mb-2">层级特征</h5>
+                  <p class="text-sm text-gray-600">边缘→形状→部件→物体的层次结构</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg">
+                  <h5 class="font-semibold text-purple-800 mb-2">平移等变性</h5>
+                  <p class="text-sm text-gray-600">特征检测与位置无关</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Section 2: 数学定义与计算过程 -->
+        <section id="section-2" class="mb-16">
+          <h2 class="serif text-3xl font-bold text-gray-800 mb-8">&#34;卷&#34;的数学定义与计算过程</h2>
+
+          <div id="section-2-1" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">严格数学卷积与CNN互相关运算的区分</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">数学卷积的定义</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border mb-4">
+                <p class="text-gray-700 mb-4">
+                  在严格数学定义中，卷积的核心特征在于其中一个函数需要经过<strong>翻转</strong>后再进行滑动乘积。
+                </p>
+                <div class="math-formula">
+                  连续形式：(f * g)(t) = ∫ f(τ) g(t - τ) dτ
+                </div>
+                <div class="math-formula">
+                  离散形式：(f * g)[n] = Σ f[m] g[n - m]
+                </div>
+                <p class="text-sm text-gray-600 mt-4">
+                  翻转操作确保了系统对因果信号的响应具有因果性，并使卷积能够正确描述线性时不变系统的输入-输出关系。
+                </p>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">CNN实际使用的互相关运算</h4>
+              <div class="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-lg">
+                <p class="text-gray-700 mb-4">
+                  卷积神经网络在实际实现中采用的是<strong>互相关（cross-correlation）</strong>运算，省略了翻转操作：
+                </p>
+                <div class="math-formula">
+                  (f ⋆ g)[i,j] = Σ f[i+u, j+v] · g[u,v]
+                </div>
+                <div class="grid md:grid-cols-2 gap-4 mt-6">
+                  <div class="bg-white p-4 rounded">
+                    <h5 class="font-semibold text-green-700 mb-2">采用互相关的原因</h5>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                      <li>• 功能等价性：网络可学习翻转后的等效权重</li>
+                      <li>• 计算简化：减少不必要的翻转操作</li>
+                      <li>• 直观解释：更符合&#34;模板匹配&#34;的直觉</li>
+                    </ul>
+                  </div>
+                  <div class="bg-white p-4 rounded">
+                    <h5 class="font-semibold text-blue-700 mb-2">等价性证明</h5>
+                    <p class="text-sm text-gray-600">
+                      若令 w̃[u,v] = w[-u,-v]，则互相关网络只需学习 w̃ 即可达到与严格卷积网络完全相同的输入-输出映射。
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-2-2" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">二维离散互相关的数学表达</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">核心公式</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <div class="math-formula text-lg">
+                  b[i,j] = ΣΣ a[i·s_h + u, j·s_w + v] · w[u,v] + c
+                </div>
+                <div class="grid md:grid-cols-2 gap-6 mt-6">
+                  <div>
+                    <h5 class="font-semibold text-gray-800 mb-3">符号说明</h5>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                      <li><strong>a</strong> - 输入特征图（activation map）</li>
+                      <li><strong>w</strong> - 卷积核（kernel/filter）</li>
+                      <li><strong>b</strong> - 输出特征图</li>
+                      <li><strong>(u,v)</strong> - 卷积核内部索引</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h5 class="font-semibold text-gray-800 mb-3">超参数</h5>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                      <li><strong>s_h, s_w</strong> - 垂直和水平步长</li>
+                      <li><strong>c</strong> - 偏置项（bias）</li>
+                      <li><strong>K_h, K_w</strong> - 卷积核高度和宽度</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-2-3" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">完整计算流程拆解</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">单通道单核计算演示</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <div class="mermaid-container">
+                  <div class="mermaid-controls">
+                    <button class="mermaid-control-btn zoom-in" title="放大">
+                      <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button class="mermaid-control-btn zoom-out" title="缩小">
+                      <i class="fas fa-search-minus"></i>
+                    </button>
+                    <button class="mermaid-control-btn reset-zoom" title="重置">
+                      <i class="fas fa-expand-arrows-alt"></i>
+                    </button>
+                    <button class="mermaid-control-btn fullscreen" title="全屏查看">
+                      <i class="fas fa-expand"></i>
+                    </button>
+                  </div>
+                  <div class="mermaid">
+                    graph TD
+                    A[&#34;输入特征图
+                    <br/>5×5单通道&#34;] --&gt; B[&#34;卷积核放置
+                    <br/>3×3核在左上角&#34;]
+                    B --&gt; C[&#34;逐元素乘法
+                    <br/>9次乘法运算&#34;]
+                    C --&gt; D[&#34;求和运算
+                    <br/>8次加法运算&#34;]
+                    D --&gt; E[&#34;输出第一个值&#34;]
+                    E --&gt; F[&#34;向右滑动一步&#34;]
+                    F --&gt; G[&#34;重复计算过程&#34;]
+                    G --&gt; H[&#34;覆盖整个输入&#34;]
+                    H --&gt; I[&#34;输出特征图
+                    <br/>3×3结果&#34;]
+
+                    style A fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000
+                    style I fill:#e8f5e8,stroke:#388e3c,stroke-width:2px,color:#000
+                    style D fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">多通道扩展机制</h4>
+              <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-blue-50 p-4 rounded-lg">
+                  <h5 class="font-semibold text-blue-800 mb-2">输入通道</h5>
+                  <p class="text-sm text-gray-600 mb-2">如RGB图像的3个通道</p>
+                  <div class="text-xs text-blue-600">每个通道独立计算</div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg">
+                  <h5 class="font-semibold text-green-800 mb-2">跨通道累加</h5>
+                  <p class="text-sm text-gray-600 mb-2">融合多通道信息</p>
+                  <div class="text-xs text-green-600">学习颜色、通道关系</div>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg">
+                  <h5 class="font-semibold text-purple-800 mb-2">输出通道</h5>
+                  <p class="text-sm text-gray-600 mb-2">由卷积核数量决定</p>
+                  <div class="text-xs text-purple-600">每个核检测一种特征</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">关键超参数控制</h4>
+              <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-orange-600 mb-3">
+                    <i class="fas fa-arrows-alt-h mr-2"></i>步长（Stride）
+                  </h5>
+                  <p class="text-gray-700 mb-3">控制卷积核每次滑动的像素数</p>
+                  <div class="grid grid-cols-3 gap-2 text-sm">
+                    <div class="bg-orange-50 p-2 rounded text-center">步长=1</div>
+                    <div class="bg-orange-100 p-2 rounded text-center">步长=2</div>
+                    <div class="bg-orange-200 p-2 rounded text-center">步长&gt;2</div>
+                  </div>
+                  <p class="text-xs text-gray-600 mt-2">步长增大可减小输出尺寸，实现降采样</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-teal-600 mb-3">
+                    <i class="fas fa-expand mr-2"></i>填充（Padding）
+                  </h5>
+                  <p class="text-gray-700 mb-3">在输入边缘补充像素值</p>
+                  <div class="grid grid-cols-3 gap-2 text-sm">
+                    <div class="bg-teal-50 p-2 rounded text-center">Valid</div>
+                    <div class="bg-teal-100 p-2 rounded text-center">Same</div>
+                    <div class="bg-teal-200 p-2 rounded text-center">Full</div>
+                  </div>
+                  <p class="text-xs text-gray-600 mt-2">控制输出尺寸和边界信息保留</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-2-4" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">计算复杂度分析</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">FLOPs与参数量计算</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <div class="grid md:grid-cols-2 gap-8">
+                  <div>
+                    <h5 class="font-semibold text-blue-600 mb-3">浮点运算量（FLOPs）</h5>
+                    <div class="math-formula">
+                      FLOPs = 2 × C_in × K_h × K_w × C_out × H_out × W_out
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">
+                      因子2考虑了每次乘加运算包含一次乘法和一次加法
+                    </p>
+                  </div>
+                  <div>
+                    <h5 class="font-semibold text-green-600 mb-3">参数量（Parameters）</h5>
+                    <div class="math-formula">
+                      Params = (C_in × K_h × K_w + 1) × C_out
+                    </div>
+                    <p class="text-sm text-gray-600 mt-2">
+                      +1对应每个输出通道的偏置项
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mt-6 bg-gray-50 p-4 rounded-lg">
+                  <h6 class="font-semibold text-gray-800 mb-2">VGGNet计算示例</h6>
+                  <p class="text-sm text-gray-600">
+                    输入512通道，输出512通道，3×3核，输出28×28：
+                    <br/>
+                    FLOPs ≈ 3.7 × 10⁹，参数量 ≈ 2.36 × 10⁶
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">关键影响因素</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full bg-white rounded-lg shadow-sm border">
+                  <thead class="bg-gray-50">
+                    <tr>
+                      <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">参数</th>
+                      <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">影响维度</th>
+                      <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">复杂度阶数</th>
+                      <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">优化策略</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-200">
+                    <tr>
+                      <td class="px-4 py-3 text-sm text-gray-800">输入尺寸 H×W</td>
+                      <td class="px-4 py-3 text-sm text-gray-600">FLOPs</td>
+                      <td class="px-4 py-3 text-sm text-gray-600">O(H×W)</td>
+                      <td class="px-4 py-3 text-sm text-gray-600">多尺度训练</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 text-sm text-gray-800">核尺寸 K_h×K_w</td>
+                      <td class="px-4 py-3 text-sm text-gray-600">FLOPs, Params</td>
+                      <td class="px-4 py-3 text-sm text-gray-600">O(K²)</td>
+                      <td class="px-4 py-3 text-sm text-gray-600">小核堆叠</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 text-sm text-gray-800">通道数 C_in, C_out</td>
+                      <td class="px-4 py-3 text-sm text-gray-600">FLOPs, Params</td>
+                      <td class="px-4 py-3 text-sm text-gray-600">O(C_in×C_out)</td>
+                      <td class="px-4 py-3 text-sm text-gray-600">深度可分离卷积</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Section 3: 核心作用与原理 -->
+        <section id="section-3" class="mb-16">
+          <h2 class="serif text-3xl font-bold text-gray-800 mb-8">&#34;卷&#34;在网络中的核心作用与原理</h2>
+
+          <div id="section-3-1" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">特征提取：从低级到高级的层级表征</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">层级特征可视化</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border mb-6">
+                <div class="mermaid-container">
+                  <div class="mermaid-controls">
+                    <button class="mermaid-control-btn zoom-in" title="放大">
+                      <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button class="mermaid-control-btn zoom-out" title="缩小">
+                      <i class="fas fa-search-minus"></i>
+                    </button>
+                    <button class="mermaid-control-btn reset-zoom" title="重置">
+                      <i class="fas fa-expand-arrows-alt"></i>
+                    </button>
+                    <button class="mermaid-control-btn fullscreen" title="全屏查看">
+                      <i class="fas fa-expand"></i>
+                    </button>
+                  </div>
+                  <div class="mermaid">
+                    graph TB
+                    A[&#34;输入图像
+                    <br/>224×224×3&#34;] --&gt; B[&#34;浅层卷积
+                    <br/>Conv1-3&#34;]
+                    B --&gt; C[&#34;中层卷积
+                    <br/>Conv4-8&#34;]
+                    C --&gt; D[&#34;深层卷积
+                    <br/>Conv9-13&#34;]
+
+                    B --&gt; B1[&#34;边缘检测
+                    <br/>水平/垂直/对角线&#34;]
+                    B --&gt; B2[&#34;纹理响应
+                    <br/>细密/粗糙纹理&#34;]
+                    B --&gt; B3[&#34;颜色对比
+                    <br/>中心-周边拮抗&#34;]
+
+                    C --&gt; C1[&#34;形状组合
+                    <br/>圆形/角形结构&#34;]
+                    C --&gt; C2[&#34;部件识别
+                    <br/>眼睛/车轮/窗户&#34;]
+                    C --&gt; C3[&#34;纹理模式
+                    <br/>皮毛/鳞片&#34;]
+
+                    D --&gt; D1[&#34;物体识别
+                    <br/>人脸/汽车/鸟类&#34;]
+                    D --&gt; D2[&#34;场景理解
+                    <br/>天空/地面/建筑&#34;]
+                    D --&gt; D3[&#34;概念抽象
+                    <br/>类别/姿态/布局&#34;]
+
+                    style A fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000
+                    style D fill:#e8f5e8,stroke:#388e3c,stroke-width:2px,color:#000
+                    style B fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
+                    style C fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-lg">
+                  <h5 class="font-semibold text-blue-800 mb-3">浅层特征</h5>
+                  <div class="space-y-2 text-sm text-gray-700">
+                    <div class="flex items-center">
+                      <i class="fas fa-minus text-blue-500 mr-2"></i>
+                      各种方向的边缘检测
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-th text-blue-500 mr-2"></i>
+                      不同频率的纹理响应
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-adjust text-blue-500 mr-2"></i>
+                      颜色对比度变化
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-lg">
+                  <h5 class="font-semibold text-green-800 mb-3">中层特征</h5>
+                  <div class="space-y-2 text-sm text-gray-700">
+                    <div class="flex items-center">
+                      <i class="fas fa-shapes text-green-500 mr-2"></i>
+                      几何形状的组合
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-puzzle-piece text-green-500 mr-2"></i>
+                      物体部件的识别
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-layer-group text-green-500 mr-2"></i>
+                      复杂纹理模式
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-lg">
+                  <h5 class="font-semibold text-purple-800 mb-3">深层特征</h5>
+                  <div class="space-y-2 text-sm text-gray-700">
+                    <div class="flex items-center">
+                      <i class="fas fa-user text-purple-500 mr-2"></i>
+                      完整物体识别
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-mountain text-purple-500 mr-2"></i>
+                      场景理解与布局
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-lightbulb text-purple-500 mr-2"></i>
+                      抽象概念表示
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-3-2" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">两大核心机制的理论基础</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">局部感知野（Local Receptive Field）</h4>
+
+              <div class="grid md:grid-cols-2 gap-8 mb-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-blue-600 mb-3">
+                    <i class="fas fa-brain mr-2"></i>生物学启发
+                  </h5>
+                  <p class="text-gray-700 mb-4">
+                    Hubel和Wiesel的视觉皮层实验揭示了简单细胞和复杂细胞的存在，这些神经元只对视野中特定位置的特定方向边缘产生响应。
+                  </p>
+                  <div class="bg-blue-50 p-3 rounded text-sm text-gray-600">
+                    层级化、局部到全局的处理模式是生物视觉系统的核心组织原则
+                  </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-green-600 mb-3">
+                    <i class="fas fa-calculator mr-2"></i>数学原理
+                  </h5>
+                  <p class="text-gray-700 mb-4">
+                    自然图像的强空间局部相关性——相邻像素之间的统计依赖远强于相距较远像素之间的依赖。
+                  </p>
+                  <div class="bg-green-50 p-3 rounded text-sm text-gray-600">
+                    局部连接符合自然图像的平稳统计特性，有效去除冗余信息
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-lg">
+                <h5 class="font-semibold text-gray-800 mb-4">感受野的递推计算</h5>
+                <div class="math-formula">
+                  RF_l = RF_{l-1} + (K_l - 1) × Π_{i=1}^{l-1} s_i
+                </div>
+                <p class="text-gray-700 text-sm mt-3">
+                  感受野随网络深度逐层增长，深层神经元通过多层局部操作的累积实现全局感知。
+                </p>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">权重共享（Parameter Sharing）</h4>
+
+              <div class="grid md:grid-cols-2 gap-8 mb-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-purple-600 mb-3">
+                    <i class="fas fa-sync mr-2"></i>位置无关性
+                  </h5>
+                  <p class="text-gray-700 mb-4">
+                    同一个卷积核的权重被用于计算输出特征图的所有空间位置，实现特征检测的位置无关性。
+                  </p>
+                  <div class="bg-purple-50 p-3 rounded text-sm text-gray-600">
+                    无论边缘出现在图像的左上角还是右下角，相同的卷积核都能检测到它
+                  </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-orange-600 mb-3">
+                    <i class="fas fa-chart-line mr-2"></i>参数效率
+                  </h5>
+                  <p class="text-gray-700 mb-4">
+                    参数量从全连接的O(N⁴)降至O(K²)，实现指数级缩减。
+                  </p>
+                  <div class="bg-orange-50 p-3 rounded text-sm text-gray-600">
+                    224×224输入：全连接约25亿参数 vs 3×3卷积仅9参数
+                  </div>
+                </div>
+              </div>
+
+              <div class="highlight-box">
+                <h5 class="font-semibold text-gray-800 mb-3">平移等变性理论保证</h5>
+                <div class="math-formula">
+                  f(T_v(x)) = T_v(f(x))
+                </div>
+                <p class="text-gray-700 text-sm">
+                  先平移再卷积等价于先卷积再平移，确保物体的识别不依赖于其在图像中的绝对位置。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-3-3" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">归纳偏置与泛化能力</h3>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-indigo-600 mb-4">
+                  <i class="fas fa-shield-alt mr-2"></i>结构化正则化器
+                </h4>
+                <p class="text-gray-700 mb-4">
+                  卷积操作通过网络结构本身限制假设空间，排除大量不太可能与真实视觉世界对应的函数。
+                </p>
+                <div class="space-y-2 text-sm text-gray-600">
+                  <div class="flex items-center">
+                    <i class="fas fa-check text-green-500 mr-2"></i>
+                    局部性约束
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-check text-green-500 mr-2"></i>
+                    权重共享约束
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-check text-green-500 mr-2"></i>
+                    层级结构约束
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-teal-600 mb-4">
+                  <i class="fas fa-chart-area mr-2"></i>图像数据统计适配
+                </h4>
+                <p class="text-gray-700 mb-4">
+                  CNN的归纳偏置与图像数据的关键统计特性高度适配。
+                </p>
+                <div class="space-y-2 text-sm text-gray-600">
+                  <div class="flex items-center">
+                    <i class="fas fa-th text-blue-500 mr-2"></i>
+                    局部平稳性
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-layer-group text-green-500 mr-2"></i>
+                    多尺度结构
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-link text-purple-500 mr-2"></i>
+                    空间局部相关性
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-3-4" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">反向传播中的梯度流动</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">转置卷积的误差回传</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <p class="text-gray-700 mb-4">
+                  在反向传播过程中，卷积层的梯度计算涉及<strong>转置卷积（transposed convolution）</strong>操作。
+                </p>
+                <div class="grid md:grid-cols-2 gap-6">
+                  <div class="bg-blue-50 p-4 rounded">
+                    <h5 class="font-semibold text-blue-800 mb-2">输入梯度计算</h5>
+                    <div class="math-formula text-sm">
+                      ∂L/∂a = ∂L/∂b * w^T
+                    </div>
+                    <p class="text-xs text-gray-600 mt-2">
+                      用输出梯度与转置卷积核进行卷积
+                    </p>
+                  </div>
+                  <div class="bg-green-50 p-4 rounded">
+                    <h5 class="font-semibold text-green-800 mb-2">权重梯度计算</h5>
+                    <div class="math-formula text-sm">
+                      ∂L/∂w[u,v] = Σ ∂L/∂b[i,j] · a[i+u,j+v]
+                    </div>
+                    <p class="text-xs text-gray-600 mt-2">
+                      输出梯度与对应输入区域的互相关
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">权重更新的空间聚合效应</h4>
+              <div class="bg-gradient-to-r from-yellow-50 to-orange-50 p-6 rounded-lg">
+                <p class="text-gray-700 mb-4">
+                  由于权重共享机制，同一卷积核的每个权重参数会从所有应用位置接收梯度贡献。
+                </p>
+                <div class="grid md:grid-cols-3 gap-4">
+                  <div class="bg-white p-4 rounded text-center">
+                    <i class="fas fa-database text-blue-500 text-2xl mb-2"></i>
+                    <div class="font-semibold text-gray-800">统计效率提升</div>
+                    <div class="text-sm text-gray-600">多位置训练信号聚合</div>
+                  </div>
+                  <div class="bg-white p-4 rounded text-center">
+                    <i class="fas fa-balance-scale text-green-500 text-2xl mb-2"></i>
+                    <div class="font-semibold text-gray-800">学习一致性</div>
+                    <div class="text-sm text-gray-600">促进通用特征学习</div>
+                  </div>
+                  <div class="bg-white p-4 rounded text-center">
+                    <i class="fas fa-rocket text-purple-500 text-2xl mb-2"></i>
+                    <div class="font-semibold text-gray-800">快速收敛</div>
+                    <div class="text-sm text-gray-600">梯度信号相互强化</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Section 4: 图像处理应用 -->
+        <section id="section-4" class="mb-16">
+          <h2 class="serif text-3xl font-bold text-gray-800 mb-8">图像处理中的&#34;卷&#34;：表现、变体与效果</h2>
+
+          <div id="section-4-1" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">图像分类任务</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">经典架构演进史</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border mb-6">
+                <div class="overflow-x-auto">
+                  <table class="w-full">
+                    <thead class="bg-gray-50">
+                      <tr>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">网络</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">年份</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">核心创新</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">层数</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">ImageNet错误率</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">LeNet</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">1998</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">CNN范式确立</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">5-8</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">—</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">AlexNet</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">2012</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">ReLU, Dropout, GPU</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">8</td>
+                        <td class="px-4 py-3 text-sm text-green-600 font-semibold">15.3%</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">VGGNet</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">2014</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">3×3小核堆叠</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">16-19</td>
+                        <td class="px-4 py-3 text-sm text-green-600 font-semibold">7.3%</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">ResNet</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">2015</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">残差学习</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">152+</td>
+                        <td class="px-4 py-3 text-sm text-green-600 font-semibold">3.57%</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">残差连接的革命性突破</h4>
+              <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg mb-6">
+                <h5 class="font-semibold text-indigo-800 mb-3">残差学习框架</h5>
+                <p class="text-gray-700 mb-4">
+                  ResNet通过引入<strong>跳跃连接（skip connection）</strong>，让网络学习残差映射 F(x) = H(x) - x，从根本上解决了深层网络的退化问题。
+                </p>
+                <div class="grid md:grid-cols-2 gap-6">
+                  <div class="bg-white p-4 rounded">
+                    <h6 class="font-semibold text-gray-800 mb-2">梯度流动改善</h6>
+                    <p class="text-sm text-gray-600">跳跃连接使梯度能够直接回传到浅层，缓解梯度消失问题</p>
+                  </div>
+                  <div class="bg-white p-4 rounded">
+                    <h6 class="font-semibold text-gray-800 mb-2">网络深度扩展</h6>
+                    <p class="text-sm text-gray-600">使训练数百甚至上千层的网络成为可能</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-4-2" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">目标检测任务</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">两阶段检测器演进</h4>
+
+              <div class="grid md:grid-cols-2 gap-8 mb-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-blue-600 mb-3">R-CNN系列发展</h5>
+                  <div class="space-y-4">
+                    <div class="border-l-4 border-blue-400 pl-4">
+                      <h6 class="font-semibold text-gray-800">R-CNN (2014)</h6>
+                      <p class="text-sm text-gray-600">选择性搜索 + 独立CNN特征提取</p>
+                      <div class="text-xs text-blue-600">mAP 58.5% (VOC)</div>
+                    </div>
+                    <div class="border-l-4 border-green-400 pl-4">
+                      <h6 class="font-semibold text-gray-800">Fast R-CNN (2015)</h6>
+                      <p class="text-sm text-gray-600">ROI Pooling实现端到端训练</p>
+                      <div class="text-xs text-green-600">速度提升10倍</div>
+                    </div>
+                    <div class="border-l-4 border-purple-400 pl-4">
+                      <h6 class="font-semibold text-gray-800">Faster R-CNN (2015)</h6>
+                      <p class="text-sm text-gray-600">RPN网络集成区域提议</p>
+                      <div class="text-xs text-purple-600">5 FPS，接近实时</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-orange-600 mb-3">单阶段检测器</h5>
+                  <div class="space-y-4">
+                    <div class="border-l-4 border-orange-400 pl-4">
+                      <h6 class="font-semibold text-gray-800">YOLO (2016)</h6>
+                      <p class="text-sm text-gray-600">网格回归，单次前向传播</p>
+                      <div class="text-xs text-orange-600">45-155 FPS</div>
+                    </div>
+                    <div class="border-l-4 border-teal-400 pl-4">
+                      <h6 class="font-semibold text-gray-800">SSD (2016)</h6>
+                      <p class="text-sm text-gray-600">多尺度特征图预测</p>
+                      <div class="text-xs text-teal-600">22-59 FPS</div>
+                    </div>
+                    <div class="border-l-4 border-red-400 pl-4">
+                      <h6 class="font-semibold text-gray-800">YOLOv8 (2023)</h6>
+                      <p class="text-sm text-gray-600">Anchor-free，解耦头设计</p>
+                      <div class="text-xs text-red-600">128-500 FPS</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">速度与精度权衡</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <div class="overflow-x-auto">
+                  <table class="w-full">
+                    <thead class="bg-gray-50">
+                      <tr>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">检测器</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">类型</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">速度</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">精度</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">典型应用</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">Faster R-CNN</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">两阶段</td>
+                        <td class="px-4 py-3 text-sm text-orange-600">5 FPS</td>
+                        <td class="px-4 py-3 text-sm text-green-600">高</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">准实时应用</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">SSD</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">单阶段</td>
+                        <td class="px-4 py-3 text-sm text-blue-600">22-59 FPS</td>
+                        <td class="px-4 py-3 text-sm text-green-600">中高</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">实时检测</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">YOLOv8</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">单阶段</td>
+                        <td class="px-4 py-3 text-sm text-blue-600">128-500 FPS</td>
+                        <td class="px-4 py-3 text-sm text-orange-600">中</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">边缘设备</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-4-3" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">图像分割任务</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">语义分割基础</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border mb-6">
+                <h5 class="font-semibold text-gray-800 mb-3">全卷积网络（FCN）核心思想</h5>
+                <p class="text-gray-700 mb-4">
+                  将CNN末端的分类层（全连接层）替换为卷积层，使网络能够输出与输入等大的特征图，实现像素级预测。
+                </p>
+                <div class="grid md:grid-cols-3 gap-4">
+                  <div class="bg-blue-50 p-4 rounded text-center">
+                    <i class="fas fa-compress text-blue-500 text-xl mb-2"></i>
+                    <div class="font-semibold text-blue-800">编码器</div>
+                    <div class="text-sm text-gray-600">特征提取与降维</div>
+                  </div>
+                  <div class="bg-green-50 p-4 rounded text-center">
+                    <i class="fas fa-exchange-alt text-green-500 text-xl mb-2"></i>
+                    <div class="font-semibold text-green-800">跳跃连接</div>
+                    <div class="text-sm text-gray-600">融合多尺度特征</div>
+                  </div>
+                  <div class="bg-purple-50 p-4 rounded text-center">
+                    <i class="fas fa-expand text-purple-500 text-xl mb-2"></i>
+                    <div class="font-semibold text-purple-800">解码器</div>
+                    <div class="text-sm text-gray-600">上采样恢复分辨率</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">U-Net架构创新</h4>
+              <div class="bg-gradient-to-r from-teal-50 to-cyan-50 p-6 rounded-lg">
+                <h5 class="font-semibold text-teal-800 mb-4">对称编码器-解码器结构</h5>
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                  <div>
+                    <h6 class="font-semibold text-gray-800 mb-2">医学图像分割优势</h6>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                      <li>• 精确恢复目标边界</li>
+                      <li>• 密集跳跃连接保留细节</li>
+                      <li>• 对称结构有效传递信息</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h6 class="font-semibold text-gray-800 mb-2">数据效率优势</h6>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                      <li>• 小样本场景表现优异</li>
+                      <li>• 强归纳偏置有效利用</li>
+                      <li>• 数十张图像即可训练</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="bg-white p-4 rounded">
+                  <p class="text-sm text-gray-700">
+                    <strong>核心创新：</strong>编码器与解码器之间通过密集的跳跃连接进行特征融合，解码器的每一层都与编码器对应分辨率层的特征图拼接。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-4-4" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">图像生成与增强</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">生成对抗网络中的卷积生成器</h4>
+              <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-purple-600 mb-3">DCGAN标准范式</h5>
+                  <div class="space-y-3">
+                    <div class="flex items-center">
+                      <i class="fas fa-arrow-up text-purple-500 mr-2"></i>
+                      <span class="text-sm text-gray-700">转置卷积层上采样</span>
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-layer-group text-purple-500 mr-2"></i>
+                      <span class="text-sm text-gray-700">批量归一化稳定训练</span>
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-bolt text-purple-500 mr-2"></i>
+                      <span class="text-sm text-gray-700">ReLU和Tanh激活函数</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-pink-600 mb-3">StyleGAN创新</h5>
+                  <div class="space-y-3">
+                    <div class="flex items-center">
+                      <i class="fas fa-sliders-h text-pink-500 mr-2"></i>
+                      <span class="text-sm text-gray-700">自适应实例归一化</span>
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-palette text-pink-500 mr-2"></i>
+                      <span class="text-sm text-gray-700">风格混合控制</span>
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-expand-arrows-alt text-pink-500 mr-2"></i>
+                      <span class="text-sm text-gray-700">渐进式分辨率增长</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">神经风格迁移</h4>
+              <div class="bg-gradient-to-r from-orange-50 to-red-50 p-6 rounded-lg">
+                <h5 class="font-semibold text-orange-800 mb-4">Gram矩阵捕捉纹理统计</h5>
+                <div class="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <h6 class="font-semibold text-gray-800 mb-2">内容表示</h6>
+                    <p class="text-sm text-gray-600 mb-2">
+                      由深层卷积特征图直接提供，保留全局结构和物体布局
+                    </p>
+                    <div class="bg-white p-3 rounded text-xs text-gray-600">
+                      使用VGG网络的高层特征
+                    </div>
+                  </div>
+                  <div>
+                    <h6 class="font-semibold text-gray-800 mb-2">风格表示</h6>
+                    <p class="text-sm text-gray-600 mb-2">
+                      通过Gram矩阵计算不同通道特征响应的相关性
+                    </p>
+                    <div class="bg-white p-3 rounded text-xs text-gray-600">
+                      G^l_ij = Σ F^l_ik F^l_jk
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 bg-white p-4 rounded">
+                  <p class="text-sm text-gray-700">
+                    <strong>关键洞察：</strong>Gram矩阵捕捉纹理的颜色分布、空间频率和统计规律，而不保留全局空间结构，完美编码了&#34;风格&#34;的本质。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Section 5: NLP应用 -->
+        <section id="section-5" class="mb-16">
+          <h2 class="serif text-3xl font-bold text-gray-800 mb-8">自然语言处理中的&#34;卷&#34;：表现、变体与效果</h2>
+
+          <div id="section-5-1" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">一维卷积的文本适配</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">从二维图像到一维序列</h4>
+              <div class="grid md:grid-cols-2 gap-8 mb-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-blue-600 mb-3">核形状调整</h5>
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-600">图像卷积核</span>
+                      <span class="bg-blue-100 px-2 py-1 rounded text-xs text-blue-800">K_h × K_w</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-600">文本卷积核</span>
+                      <span class="bg-green-100 px-2 py-1 rounded text-xs text-green-800">K × D_embed</span>
+                    </div>
+                  </div>
+                  <p class="text-sm text-gray-600 mt-4">
+                    一维卷积核在序列方向上滑动，每次覆盖K个连续词，提取n-gram特征
+                  </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                  <h5 class="font-semibold text-purple-600 mb-3">&#34;伪图像&#34;视角</h5>
+                  <p class="text-gray-700 mb-4">
+                    将词嵌入矩阵视为高度L、宽度D_embed的&#34;伪图像&#34;
+                  </p>
+                  <div class="bg-purple-50 p-3 rounded">
+                    <div class="text-sm text-gray-600">
+                      <strong>优势：</strong>复用成熟的二维卷积实现
+                    </div>
+                    <div class="text-sm text-gray-600 mt-1">
+                      <strong>挑战：</strong>嵌入维度语义不具空间平稳性
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-5-2" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">核心应用场景</h3>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-blue-600 mb-3">
+                  <i class="fas fa-tags mr-2"></i>文本分类
+                </h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  多尺寸卷积核捕获不同n-gram特征，适应不同长度的局部词组合
+                </p>
+                <div class="bg-blue-50 p-3 rounded text-xs text-gray-600">
+                  核大小3、4、5并行使用，自动学习重要模式长度
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-green-600 mb-3">
+                  <i class="fas fa-smile mr-2"></i>情感分析
+                </h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  局部短语组合的层次化建模，捕捉情感修饰模式
+                </p>
+                <div class="bg-green-50 p-3 rounded text-xs text-gray-600">
+                  否定词+情感词、程度副词+情感词等局部组合
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-purple-600 mb-3">
+                  <i class="fas fa-language mr-2"></i>机器翻译
+                </h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  编码器中的位置无关特征提取，并行处理整个序列
+                </p>
+                <div class="bg-purple-50 p-3 rounded text-xs text-gray-600">
+                  ConvS2S使用多层一维卷积构建编码器
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-5-3" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">典型架构变体</h3>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-indigo-600 mb-3">TextCNN</h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  并行多通道一维卷积，全局最大池化处理可变长度输入
+                </p>
+                <div class="space-y-2 text-xs text-gray-600">
+                  <div>• 多尺寸卷积核并行</div>
+                  <div>• 全局最大池化</div>
+                  <div>• 位置不敏感设计</div>
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-teal-600 mb-3">扩张卷积</h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  扩大感受野捕获长距离依赖，跳过中间元素指数增长
+                </p>
+                <div class="space-y-2 text-xs text-gray-600">
+                  <div>• 感受野指数增长</div>
+                  <div>• 保持参数数量不变</div>
+                  <div>• 语言建模应用</div>
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-orange-600 mb-3">因果卷积</h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  自回归生成的时间约束，只使用当前及之前输入
+                </p>
+                <div class="space-y-2 text-xs text-gray-600">
+                  <div>• WaveNet音频生成</div>
+                  <div>• 语言模型构建</div>
+                  <div>• 因果性保证</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-5-4" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">与RNN/Transformer的对比与融合</h3>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">架构对比分析</h4>
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <div class="overflow-x-auto">
+                  <table class="w-full">
+                    <thead class="bg-gray-50">
+                      <tr>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">特性</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">CNN</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">RNN</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Transformer</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">并行性</td>
+                        <td class="px-4 py-3 text-sm text-green-600">高</td>
+                        <td class="px-4 py-3 text-sm text-red-600">低</td>
+                        <td class="px-4 py-3 text-sm text-green-600">高</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">长距离依赖</td>
+                        <td class="px-4 py-3 text-sm text-orange-600">需扩张卷积</td>
+                        <td class="px-4 py-3 text-sm text-orange-600">易遗忘</td>
+                        <td class="px-4 py-3 text-sm text-green-600">直接建模</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">计算复杂度</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">O(L·K·C²)</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">O(L·H²)</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">O(L²·D)</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 text-sm font-medium text-gray-800">训练速度</td>
+                        <td class="px-4 py-3 text-sm text-green-600">快</td>
+                        <td class="px-4 py-3 text-sm text-red-600">慢</td>
+                        <td class="px-4 py-3 text-sm text-orange-600">中等</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-8">
+              <h4 class="text-lg font-semibold text-gray-800 mb-4">CNN作为Transformer局部先验的补充</h4>
+              <div class="bg-gradient-to-r from-indigo-50 to-purple-50 p-6 rounded-lg">
+                <p class="text-gray-700 mb-4">
+                  纯Transformer架构缺乏CNN的局部归纳偏置，需要大量数据才能有效训练。CNN与Transformer的融合成为重要趋势。
+                </p>
+                <div class="grid md:grid-cols-3 gap-4">
+                  <div class="bg-white p-4 rounded text-center">
+                    <i class="fas fa-layer-group text-blue-500 text-xl mb-2"></i>
+                    <div class="font-semibold text-gray-800 text-sm">混合架构</div>
+                    <div class="text-xs text-gray-600">底层卷积+上层Transformer</div>
+                  </div>
+                  <div class="bg-white p-4 rounded text-center">
+                    <i class="fas fa-plus text-green-500 text-xl mb-2"></i>
+                    <div class="font-semibold text-gray-800 text-sm">卷积增强</div>
+                    <div class="text-xs text-gray-600">自注意力中引入卷积</div>
+                  </div>
+                  <div class="bg-white p-4 rounded text-center">
+                    <i class="fas fa-sync-alt text-purple-500 text-xl mb-2"></i>
+                    <div class="font-semibold text-gray-800 text-sm">相互借鉴</div>
+                    <div class="text-xs text-gray-600">卷积网络借鉴Transformer设计</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Section 6: 现代演进 -->
+        <section id="section-6" class="mb-16">
+          <h2 class="serif text-3xl font-bold text-gray-800 mb-8">&#34;卷&#34;的现代演进与未来趋势</h2>
+
+          <div id="section-6-1" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">卷积核设计的优化方向</h3>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-blue-600 mb-3">
+                  <i class="fas fa-magic mr-2"></i>动态卷积
+                </h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  输入自适应的核权重生成，根据输入特征动态调整卷积核
+                </p>
+                <div class="space-y-2 text-xs text-gray-600">
+                  <div>• 动态滤波器网络</div>
+                  <div>• 条件卷积</div>
+                  <div>• 轻量注意力机制</div>
+                </div>
+                <div class="mt-3 bg-blue-50 p-2 rounded text-xs text-blue-700">
+                  在几乎不增加计算量的情况下显著提升模型容量
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-green-600 mb-3">
+                  <i class="fas fa-vector-square mr-2"></i>可变形卷积
+                </h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  学习采样位置偏移，使卷积核能够适应物体的几何形变
+                </p>
+                <div class="space-y-2 text-xs text-gray-600">
+                  <div>• 采样点自适应调整</div>
+                  <div>• 特征幅度调制</div>
+                  <div>• 即插即用设计</div>
+                </div>
+                <div class="mt-3 bg-green-50 p-2 rounded text-xs text-green-700">
+                  在目标检测和语义分割任务上带来显著性能提升
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-purple-600 mb-3">
+                  <i class="fas fa-search mr-2"></i>神经架构搜索
+                </h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  自动化的核配置优化，通过算法搜索最优卷积配置
+                </p>
+                <div class="space-y-2 text-xs text-gray-600">
+                  <div>• 可微分架构搜索</div>
+                  <div>• 硬件感知优化</div>
+                  <div>• 复合缩放策略</div>
+                </div>
+                <div class="mt-3 bg-purple-50 p-2 rounded text-xs text-purple-700">
+                  使卷积网络设计更加系统化和数据驱动
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-6-2" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">注意力机制与卷积的融合</h3>
+
+          <div class="grid md:grid-cols-2 gap-8 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow-sm border">
+              <h4 class="font-semibold text-indigo-600 mb-3">
+                <i class="fas fa-compress-arrows-alt mr-2"></i>SE-Net通道注意力
+              </h4>
+              <p class="text-gray-700 text-sm mb-3">
+                显式建模通道间相互依赖，自适应重新校准通道特征响应
+              </p>
+              <div class="bg-indigo-50 p-3 rounded mb-3">
+                <div class="text-xs text-indigo-700 font-semibold">Squeeze: 全局平均池化</div>
+                <div class="text-xs text-indigo-700 font-semibold">Excitation: 全连接层生成权重</div>
+              </div>
+              <div class="text-xs text-gray-600">
+                极轻量设计（~10%参数增加）带来显著性能提升
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow-sm border">
+              <h4 class="font-semibold text-teal-600 mb-3">
+                <i class="fas fa-map mr-2"></i>CBAM双重注意力
+              </h4>
+              <p class="text-gray-700 text-sm mb-3">
+                空间与通道双重注意力，实现对特征响应的更精细调控
+              </p>
+              <div class="bg-teal-50 p-3 rounded mb-3">
+                <div class="text-xs text-teal-700 font-semibold">通道注意力: &#34;什么&#34;特征重要</div>
+                <div class="text-xs text-teal-700 font-semibold">空间注意力: &#34;哪里&#34;位置重要</div>
+              </div>
+              <div class="text-xs text-gray-600">
+                在密集预测任务上尤其有效
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-8">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4">ConvNeXt：纯卷积架构的现代化</h4>
+            <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-lg">
+              <h5 class="font-semibold text-gray-800 mb-4">系统性的现代化改造</h5>
+              <div class="grid md:grid-cols-2 gap-6 mb-4">
+                <div>
+                  <h6 class="font-semibold text-gray-800 mb-2">借鉴Transformer的设计</h6>
+                  <ul class="text-sm text-gray-600 space-y-1">
+                    <li>• 更大的卷积核（7×7替代3×3）</li>
+                    <li>• 深度可分离卷积降低计算成本</li>
+                    <li>• LayerNorm替代BatchNorm</li>
+                  </ul>
+                </div>
+                <div>
+                  <h6 class="font-semibold text-gray-800 mb-2">性能突破</h6>
+                  <ul class="text-sm text-gray-600 space-y-1">
+                    <li>• 与Swin Transformer相当性能</li>
+                    <li>• 保持卷积的高效性</li>
+                    <li>• 重新审视卷积潜力</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="bg-white p-4 rounded">
+                <p class="text-sm text-gray-700">
+                  <strong>核心发现：</strong>性能差距更多来自于训练策略和架构细节，而非注意力机制与卷积机制的根本差异。
+                </p>
+              </div>
+            </div>
+          </div>
+          </div>
+
+          <div id="section-6-3" class="mb-12">
+            <h3 class="text-xl font-semibold text-gray-700 mb-6">跨模态与新兴领域拓展</h3>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-red-600 mb-3">
+                  <i class="fas fa-project-diagram mr-2"></i>图卷积网络
+                </h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  将卷积推广到非欧几里得图结构数据，通过谱域或空间域方法定义卷积
+                </p>
+                <div class="space-y-1 text-xs text-gray-600">
+                  <div>• 社交网络分析</div>
+                  <div>• 推荐系统</div>
+                  <div>• 药物发现</div>
+                  <div>• 知识图谱推理</div>
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-yellow-600 mb-3">
+                  <i class="fas fa-cube mr-2"></i>三维卷积
+                </h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  将卷积扩展到三维时空或几何空间，应用于视频分析和点云处理
+                </p>
+                <div class="space-y-1 text-xs text-gray-600">
+                  <div>• 动作识别</div>
+                  <div>• 视频分类</div>
+                  <div>• 点云物体检测</div>
+                  <div>• 时空特征建模</div>
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-lg shadow-sm border">
+                <h4 class="font-semibold text-indigo-600 mb-3">
+                  <i class="fas fa-atom mr-2"></i>科学计算
+                </h4>
+                <p class="text-gray-700 text-sm mb-3">
+                  在偏微分方程求解和物理仿真中应用，学习从参数到解的映射
+                </p>
+                <div class="space-y-1 text-xs text-gray-600">
+                  <div>• 流体仿真</div>
+                  <div>• 气象预测</div>
+                  <div>• 材料设计</div>
+                  <div>• 物理信息神经网络</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 p-8 rounded-lg">
+              <h4 class="font-semibold text-gray-800 mb-4 text-center text-lg">未来发展趋势</h4>
+              <div class="grid md:grid-cols-3 gap-6">
+                <div class="text-center">
+                  <i class="fas fa-brain text-3xl text-blue-500 mb-3"></i>
+                  <h5 class="font-semibold text-gray-800 mb-2">智能化设计</h5>
+                  <p class="text-sm text-gray-600">自动化架构搜索与动态自适应机制</p>
+                </div>
+                <div class="text-center">
+                  <i class="fas fa-puzzle-piece text-3xl text-green-500 mb-3"></i>
+                  <h5 class="font-semibold text-gray-800 mb-2">融合创新</h5>
+                  <p class="text-sm text-gray-600">卷积与注意力机制的深度有机结合</p>
+                </div>
+                <div class="text-center">
+                  <i class="fas fa-globe text-3xl text-purple-500 mb-3"></i>
+                  <h5 class="font-semibold text-gray-800 mb-2">跨域拓展</h5>
+                  <p class="text-sm text-gray-600">向更多科学和工程领域的应用扩展</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Conclusion -->
+        <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white p-8 rounded-xl">
+          <h3 class="serif text-2xl font-bold mb-4">总结</h3>
+          <p class="text-lg leading-relaxed mb-6">
+            卷积神经网络的&#34;卷&#34;，作为一种<strong>可学习的滑动窗口局部扫描机制</strong>，通过局部感知野和权重共享两大核心机制，实现了从手工特征设计到端到端自动学习的革命性转变。它不仅在图像处理领域取得了巨大成功，更通过一维卷积、图卷积等变体拓展到了自然语言处理、科学计算等广泛领域。
+          </p>
+          <p class="text-gray-300 leading-relaxed">
+            随着动态卷积、注意力机制融合等现代演进，卷积神经网络正在向更加智能化、自动化的方向发展，持续拓展其能力边界，为人工智能的未来发展奠定了坚实基础。
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                // Primary colors with high contrast
+                primaryColor: '#ffffff',
+                primaryTextColor: '#1f2937',
+                primaryBorderColor: '#374151',
+                lineColor: '#4b5563',
+                
+                // Secondary colors with good contrast
+                secondaryColor: '#f8fafc',
+                tertiaryColor: '#f1f5f9',
+                
+                // Background colors
+                background: '#ffffff',
+                mainBkg: '#ffffff',
+                secondBkg: '#f8fafc',
+                tertiaryBkg: '#f1f5f9',
+                
+                // Node-specific colors with high contrast
+                cScale0: '#ffffff',
+                cScale1: '#f8fafc',
+                cScale2: '#f1f5f9',
+                cScale3: '#e2e8f0',
+                cScale4: '#cbd5e1',
+                
+                // Text colors for different elements
+                nodeTextColor: '#1f2937',
+                textColor: '#1f2937',
+                
+                // Border colors
+                nodeBorder: '#374151',
+                clusterBkg: '#f8fafc',
+                clusterBorder: '#d1d5db',
+                
+                // Special node colors with guaranteed contrast
+                specialColor: '#3b82f6',
+                specialTextColor: '#ffffff',
+                specialBorderColor: '#2563eb'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20,
+                nodeSpacing: 50,
+                rankSpacing: 50,
+                diagramPadding: 20
+            },
+            sequence: {
+                useMaxWidth: true,
+                diagramMarginX: 50,
+                diagramMarginY: 10,
+                actorMargin: 50,
+                width: 150,
+                height: 65,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35
+            },
+            gantt: {
+                useMaxWidth: true,
+                leftPadding: 75,
+                rightPadding: 20,
+                topPadding: 50,
+                bottomPadding: 50,
+                gridLineStartPadding: 35,
+                fontSize: 11,
+                sectionFontSize: 24,
+                numberSectionStyles: 4
+            }
+        });
+
+        // Initialize Mermaid Controls for zoom and pan
+        function initializeMermaidControls() {
+            const containers = document.querySelectorAll('.mermaid-container');
+
+            containers.forEach(container => {
+            const mermaidElement = container.querySelector('.mermaid');
+            let scale = 1;
+            let isDragging = false;
+            let startX, startY, translateX = 0, translateY = 0;
+
+            // 触摸相关状态
+            let isTouch = false;
+            let touchStartTime = 0;
+            let initialDistance = 0;
+            let initialScale = 1;
+            let isPinching = false;
+
+            // Zoom controls
+            const zoomInBtn = container.querySelector('.zoom-in');
+            const zoomOutBtn = container.querySelector('.zoom-out');
+            const resetBtn = container.querySelector('.reset-zoom');
+            const fullscreenBtn = container.querySelector('.fullscreen');
+
+            function updateTransform() {
+                mermaidElement.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+
+                if (scale > 1) {
+                container.classList.add('zoomed');
+                } else {
+                container.classList.remove('zoomed');
+                }
+
+                mermaidElement.style.cursor = isDragging ? 'grabbing' : 'grab';
+            }
+
+            if (zoomInBtn) {
+                zoomInBtn.addEventListener('click', () => {
+                scale = Math.min(scale * 1.25, 4);
+                updateTransform();
+                });
+            }
+
+            if (zoomOutBtn) {
+                zoomOutBtn.addEventListener('click', () => {
+                scale = Math.max(scale / 1.25, 0.3);
+                if (scale <= 1) {
+                    translateX = 0;
+                    translateY = 0;
+                }
+                updateTransform();
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                scale = 1;
+                translateX = 0;
+                translateY = 0;
+                updateTransform();
+                });
+            }
+
+            if (fullscreenBtn) {
+                fullscreenBtn.addEventListener('click', () => {
+                if (container.requestFullscreen) {
+                    container.requestFullscreen();
+                } else if (container.webkitRequestFullscreen) {
+                    container.webkitRequestFullscreen();
+                } else if (container.msRequestFullscreen) {
+                    container.msRequestFullscreen();
+                }
+                });
+            }
+
+            // Mouse Events
+            mermaidElement.addEventListener('mousedown', (e) => {
+                if (isTouch) return; // 如果是触摸设备，忽略鼠标事件
+
+                isDragging = true;
+                startX = e.clientX - translateX;
+                startY = e.clientY - translateY;
+                mermaidElement.style.cursor = 'grabbing';
+                updateTransform();
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging && !isTouch) {
+                translateX = e.clientX - startX;
+                translateY = e.clientY - startY;
+                updateTransform();
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isDragging && !isTouch) {
+                isDragging = false;
+                mermaidElement.style.cursor = 'grab';
+                updateTransform();
+                }
+            });
+
+            document.addEventListener('mouseleave', () => {
+                if (isDragging && !isTouch) {
+                isDragging = false;
+                mermaidElement.style.cursor = 'grab';
+                updateTransform();
+                }
+            });
+
+            // 获取两点之间的距离
+            function getTouchDistance(touch1, touch2) {
+                return Math.hypot(
+                touch2.clientX - touch1.clientX,
+                touch2.clientY - touch1.clientY
+                );
+            }
+
+            // Touch Events - 触摸事件处理
+            mermaidElement.addEventListener('touchstart', (e) => {
+                isTouch = true;
+                touchStartTime = Date.now();
+
+                if (e.touches.length === 1) {
+                // 单指拖动
+                isPinching = false;
+                isDragging = true;
+
+                const touch = e.touches[0];
+                startX = touch.clientX - translateX;
+                startY = touch.clientY - translateY;
+
+                } else if (e.touches.length === 2) {
+                // 双指缩放
+                isPinching = true;
+                isDragging = false;
+
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                initialDistance = getTouchDistance(touch1, touch2);
+                initialScale = scale;
+                }
+
+                e.preventDefault();
+            }, { passive: false });
+
+            mermaidElement.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && isDragging && !isPinching) {
+                // 单指拖动
+                const touch = e.touches[0];
+                translateX = touch.clientX - startX;
+                translateY = touch.clientY - startY;
+                updateTransform();
+
+                } else if (e.touches.length === 2 && isPinching) {
+                // 双指缩放
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                const currentDistance = getTouchDistance(touch1, touch2);
+
+                if (initialDistance > 0) {
+                    const newScale = Math.min(Math.max(
+                    initialScale * (currentDistance / initialDistance),
+                    0.3
+                    ), 4);
+                    scale = newScale;
+                    updateTransform();
+                }
+                }
+
+                e.preventDefault();
+            }, { passive: false });
+
+            mermaidElement.addEventListener('touchend', (e) => {
+                // 重置状态
+                if (e.touches.length === 0) {
+                isDragging = false;
+                isPinching = false;
+                initialDistance = 0;
+
+                // 延迟重置isTouch，避免鼠标事件立即触发
+                setTimeout(() => {
+                    isTouch = false;
+                }, 100);
+                } else if (e.touches.length === 1 && isPinching) {
+                // 从双指变为单指，切换为拖动模式
+                isPinching = false;
+                isDragging = true;
+
+                const touch = e.touches[0];
+                startX = touch.clientX - translateX;
+                startY = touch.clientY - translateY;
+                }
+
+                updateTransform();
+            });
+
+            mermaidElement.addEventListener('touchcancel', (e) => {
+                isDragging = false;
+                isPinching = false;
+                initialDistance = 0;
+
+                setTimeout(() => {
+                isTouch = false;
+                }, 100);
+
+                updateTransform();
+            });
+
+            // Enhanced wheel zoom with better center point handling
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const rect = container.getBoundingClientRect();
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const delta = e.deltaY > 0 ? 0.9 : 1.1;
+                const newScale = Math.min(Math.max(scale * delta, 0.3), 4);
+
+                // Adjust translation to zoom towards center
+                if (newScale !== scale) {
+                const scaleDiff = newScale / scale;
+                translateX = translateX * scaleDiff;
+                translateY = translateY * scaleDiff;
+                scale = newScale;
+
+                if (scale <= 1) {
+                    translateX = 0;
+                    translateY = 0;
+                }
+
+                updateTransform();
+                }
+            });
+
+            // Initialize display
+            updateTransform();
+            });
+        }
+
+        // Table of Contents scroll behavior
+        document.addEventListener('DOMContentLoaded', function() {
+            const tocLinks = document.querySelectorAll('.toc-link');
+            const sections = document.querySelectorAll('section[id], div[id]');
+            
+            // Smooth scrolling for TOC links
+            tocLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+            
+            // Highlight active section in TOC
+            function updateActiveTOC() {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (window.scrollY >= sectionTop - 100) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                tocLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === '#' + current) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+            
+            window.addEventListener('scroll', updateActiveTOC);
+            updateActiveTOC(); // Initial call
+
+            // Initialize mermaid controls
+            initializeMermaidControls();
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections for animation
+        document.querySelectorAll('section, .highlight-box, .bg-white').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+  
+
+</body></html>
