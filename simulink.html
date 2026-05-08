@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulink 基础到进阶 - 完整课件</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e0e0e0; line-height: 1.8; min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header {
+            text-align: center; padding: 60px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px; margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .header h1 { font-size: 3em; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); margin-bottom: 15px; }
+        .header .subtitle { font-size: 1.3em; color: rgba(255,255,255,0.9); margin-bottom: 10px; }
+        .header .info { font-size: 1em; color: rgba(255,255,255,0.7); }
+        .toc {
+            background: rgba(255,255,255,0.05); border-radius: 15px; padding: 30px;
+            margin-bottom: 40px; backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .toc h2 { color: #667eea; margin-bottom: 20px; font-size: 1.8em; text-align: center; }
+        .toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; }
+        .toc-item {
+            background: rgba(255,255,255,0.08); padding: 15px 20px;
+            border-radius: 10px; border-left: 4px solid #667eea;
+            transition: all 0.3s ease; cursor: pointer;
+        }
+        .toc-item:hover { background: rgba(255,255,255,0.15); transform: translateX(5px); }
+        .toc-item .lesson-num { color: #667eea; font-weight: bold; font-size: 1.1em; }
+        .toc-item .lesson-title { color: #e0e0e0; margin-left: 10px; }
+        .lesson {
+            background: rgba(255,255,255,0.05); border-radius: 20px;
+            padding: 40px; margin-bottom: 40px; backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .lesson-header {
+            display: flex; align-items: center; margin-bottom: 30px;
+            padding-bottom: 20px; border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+        }
+        .lesson-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 10px 25px; border-radius: 30px;
+            font-size: 1.2em; font-weight: bold; margin-right: 20px;
+            min-width: 120px; text-align: center;
+        }
+        .lesson-title { font-size: 1.8em; color: #fff; }
+        .section { margin-bottom: 25px; }
+        .section h3 {
+            color: #667eea; font-size: 1.4em; margin-bottom: 15px;
+            padding-left: 15px; border-left: 4px solid #667eea;
+        }
+        .section p { color: #c0c0c0; margin-bottom: 12px; text-indent: 2em; }
+        .section ul, .section ol { margin-left: 30px; margin-bottom: 15px; }
+        .section li { color: #c0c0c0; margin-bottom: 8px; }
+        .code-block {
+            background: #1e1e2e; border-radius: 10px; padding: 20px;
+            margin: 15px 0; overflow-x: auto;
+            border: 1px solid rgba(255,255,255,0.1);
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .code-block pre { color: #a6d189; font-size: 0.95em; line-height: 1.6; }
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            border-left: 4px solid #667eea; padding: 20px;
+            border-radius: 0 10px 10px 0; margin: 20px 0;
+        }
+        .highlight-box h4 { color: #667eea; margin-bottom: 10px; }
+        .highlight-box p { text-indent: 0; color: #d0d0d0; }
+        .tip-box {
+            background: rgba(255, 193, 7, 0.1); border-left: 4px solid #ffc107;
+            padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0;
+        }
+        .tip-box h4 { color: #ffc107; margin-bottom: 10px; }
+        .warning-box {
+            background: rgba(244, 67, 54, 0.1); border-left: 4px solid #f44336;
+            padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0;
+        }
+        .warning-box h4 { color: #f44336; margin-bottom: 10px; }
+        .practice-box {
+            background: rgba(76, 175, 80, 0.1); border-left: 4px solid #4caf50;
+            padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0;
+        }
+        .practice-box h4 { color: #4caf50; margin-bottom: 10px; }
+        .table-container { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%; border-collapse: collapse;
+            background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden;
+        }
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 15px; text-align: left; font-weight: 600;
+        }
+        td { padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1); color: #c0c0c0; }
+        tr:hover td { background: rgba(255,255,255,0.05); }
+        .diagram-desc {
+            background: #1e1e2e; padding: 20px; border-radius: 10px;
+            margin: 15px 0; font-family: monospace; color: #a6d189; line-height: 1.8;
+        }
+        .nav-top {
+            position: fixed; bottom: 30px; right: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 15px 20px; border-radius: 50px;
+            text-decoration: none; font-weight: bold;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease; z-index: 100;
+        }
+        .nav-top:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6); }
+        .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 20px 0; }
+        @media (max-width: 768px) {
+            .two-column { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2em; }
+            .toc-grid { grid-template-columns: 1fr; }
+        }
+        .footer { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); font-size: 0.9em; }
+        .keyword { color: #ff79c6; font-weight: bold; }
+        .function { color: #8be9fd; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; }
+        .number { color: #bd93f9; }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <div class="header" id="top">
+            <h1>Simulink 基础到进阶</h1>
+            <div class="subtitle">从入门到精通的系统建模与仿真课程</div>
+            <div class="info">共10节课 · 涵盖基础操作、模块库、建模技巧、仿真分析、代码生成等核心内容</div>
+        </div>
+
+        <div class="toc">
+            <h2>📚 课程目录</h2>
+            <div class="toc-grid">
+                <div class="toc-item" onclick="document.getElementById('lesson1').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第1课</span>
+                    <span class="lesson-title">Simulink 入门与环境配置</span>
+                </div>
+                <div class="toc-item" onclick="document.getElementById('lesson2').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第2课</span>
+                    <span class="lesson-title">基本模块库与信号操作</span>
+                </div>
+                <div class="toc-item" onclick="document.getElementById('lesson3').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第3课</span>
+                    <span class="lesson-title">数学运算与逻辑模块</span>
+                </div>
+                <div class="toc-item" onclick="document.getElementById('lesson4').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第4课</span>
+                    <span class="lesson-title">连续与离散系统建模</span>
+                </div>
+                <div class="toc-item" onclick="document.getElementById('lesson5').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第5课</span>
+                    <span class="lesson-title">子系统与模型组织</span>
+                </div>
+                <div class="toc-item" onclick="document.getElementById('lesson6').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第6课</span>
+                    <span class="lesson-title">仿真参数配置与求解器</span>
+                </div>
+                <div class="toc-item" onclick="document.getElementById('lesson7').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第7课</span>
+                    <span class="lesson-title">数据可视化与结果分析</span>
+                </div>
+                <div class="toc-item" onclick="document.getElementById('lesson8').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第8课</span>
+                    <span class="lesson-title">Stateflow 状态机建模</span>
+                </div>
+                <div class="toc-item" onclick="document.getElementById('lesson9').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第9课</span>
+                    <span class="lesson-title">S-Function 与自定义模块</span>
+                </div>
+                <div class="toc-item" onclick="document.getElementById('lesson10').scrollIntoView({behavior:'smooth'})">
+                    <span class="lesson-num">第10课</span>
+                    <span class="lesson-title">代码生成与工程应用</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 第1课 ==================== -->
+        <div class="lesson" id="lesson1">
+            <div class="lesson-header">
+                <div class="lesson-badge">第1课</div>
+                <div class="lesson-title">Simulink 入门与环境配置</div>
+            </div>
+
+            <div class="section">
+                <h3>1.1 Simulink 简介</h3>
+                <p>Simulink 是 MathWorks 公司开发的基于框图的动态系统建模与仿真环境，是 MATLAB 的重要配套工具。它采用图形化建模方式，用户通过拖拽模块、连接信号线即可构建复杂的系统模型，广泛应用于控制系统、信号处理、通信系统、汽车电子、航空航天等领域。</p>
+
+                <div class="highlight-box">
+                    <h4>🎯 核心优势</h4>
+                    <p>• 图形化建模，直观易懂，降低编程门槛<br>
+                    • 与 MATLAB 深度集成，支持数据交互和算法开发<br>
+                    • 丰富的专业模块库，覆盖多个工程领域<br>
+                    • 支持多域联合仿真（机械、电气、液压等）<br>
+                    • 自动生成嵌入式 C/C++ 代码，支持硬件在环测试</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>1.2 启动 Simulink</h3>
+                <p>启动 Simulink 有多种方式，最常用的是在 MATLAB 命令行窗口输入 simulink 命令，或点击工具栏上的 Simulink 图标。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 方法1：命令行启动</span>
+simulink
+
+<span class="comment">% 方法2：打开指定模型</span>
+open_system(<span class="string">'model_name'</span>)
+
+<span class="comment">% 方法3：创建新模型</span>
+new_system(<span class="string">'myModel'</span>)
+open_system(<span class="string">'myModel'</span>)
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>1.3 Simulink 界面组成</h3>
+                <p>Simulink 模型编辑器主要由以下几个区域组成：</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>区域名称</th>
+                            <th>功能说明</th>
+                        </tr>
+                        <tr>
+                            <td>模型窗口 (Model Window)</td>
+                            <td>主要的建模画布，用于放置和连接模块</td>
+                        </tr>
+                        <tr>
+                            <td>库浏览器 (Library Browser)</td>
+                            <td>包含所有可用模块库，按功能分类</td>
+                        </tr>
+                        <tr>
+                            <td>工具栏 (Toolbar)</td>
+                            <td>常用操作按钮：运行、停止、保存、打印等</td>
+                        </tr>
+                        <tr>
+                            <td>模型浏览器 (Model Explorer)</td>
+                            <td>查看和编辑模型层次结构、参数</td>
+                        </tr>
+                        <tr>
+                            <td>属性检查器 (Property Inspector)</td>
+                            <td>查看和修改选中模块的属性</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>1.4 第一个 Simulink 模型</h3>
+                <p>让我们创建一个简单的正弦波显示模型，熟悉基本操作流程。</p>
+
+                <div class="highlight-box">
+                    <h4>📋 操作步骤</h4>
+                    <p>1. 在 MATLAB 命令行输入 simulink 打开库浏览器<br>
+                    2. 点击 "新建模型" 按钮创建空白模型<br>
+                    3. 从 Sources 库中拖拽 Sine Wave 模块到模型窗口<br>
+                    4. 从 Sinks 库中拖拽 Scope 模块到模型窗口<br>
+                    5. 用鼠标连接 Sine Wave 的输出端口到 Scope 的输入端口<br>
+                    6. 点击工具栏的 "运行" 按钮（▶）<br>
+                    7. 双击 Scope 模块查看波形输出</p>
+                </div>
+
+                <div class="diagram-desc">
+[Sine Wave] -----> [Scope]
+  正弦波源          示波器显示
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>1.5 模型保存与格式</h3>
+                <p>Simulink 模型可以保存为多种格式，最常用的是 .slx 格式（基于 XML，MATLAB R2012b 及以后版本默认格式）和 .mdl 格式（文本格式，兼容旧版本）。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 保存模型</span>
+save_system(<span class="string">'myModel'</span>, <span class="string">'myModel_v1.slx'</span>)
+
+<span class="comment">% 导出为旧版本格式</span>
+save_system(<span class="string">'myModel'</span>, <span class="string">'myModel.mdl'</span>)
+
+<span class="comment">% 关闭模型</span>
+close_system(<span class="string">'myModel'</span>)
+</pre>
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 创建一个包含两个正弦波（频率分别为 1Hz 和 5Hz）相加后显示在 Scope 中的模型<br>
+                2. 尝试修改 Sine Wave 模块的振幅和频率参数，观察波形变化<br>
+                3. 将模型保存为 .slx 格式，并尝试用文本编辑器打开查看内部结构</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第2课 ==================== -->
+        <div class="lesson" id="lesson2">
+            <div class="lesson-header">
+                <div class="lesson-badge">第2课</div>
+                <div class="lesson-title">基本模块库与信号操作</div>
+            </div>
+
+            <div class="section">
+                <h3>2.1 模块库概览</h3>
+                <p>Simulink 提供了丰富的模块库，按功能分为多个大类。掌握常用模块库是高效建模的基础。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>库名称</th>
+                            <th>主要功能</th>
+                            <th>常用模块</th>
+                        </tr>
+                        <tr>
+                            <td>Sources</td>
+                            <td>信号源</td>
+                            <td>Sine Wave, Step, Constant, Ramp, Random Number</td>
+                        </tr>
+                        <tr>
+                            <td>Sinks</td>
+                            <td>信号输出/显示</td>
+                            <td>Scope, To Workspace, Display, Stop Simulation</td>
+                        </tr>
+                        <tr>
+                            <td>Math Operations</td>
+                            <td>数学运算</td>
+                            <td>Sum, Product, Gain, Abs, Math Function</td>
+                        </tr>
+                        <tr>
+                            <td>Continuous</td>
+                            <td>连续系统</td>
+                            <td>Integrator, Derivative, Transfer Fcn, State-Space</td>
+                        </tr>
+                        <tr>
+                            <td>Discrete</td>
+                            <td>离散系统</td>
+                            <td>Unit Delay, Discrete Transfer Fcn, Zero-Order Hold</td>
+                        </tr>
+                        <tr>
+                            <td>Logic and Bit Operations</td>
+                            <td>逻辑运算</td>
+                            <td>Logical Operator, Compare To Constant, Switch</td>
+                        </tr>
+                        <tr>
+                            <td>Signal Routing</td>
+                            <td>信号路由</td>
+                            <td>Bus Creator, Mux, Demux, Selector, Switch</td>
+                        </tr>
+                        <tr>
+                            <td>Ports & Subsystems</td>
+                            <td>端口与子系统</td>
+                            <td>In1, Out1, Subsystem, Model Reference</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>2.2 信号源模块详解</h3>
+                <p>Sources 库提供各种测试信号，是模型输入的基础。</p>
+
+                <div class="two-column">
+                    <div>
+                        <div class="highlight-box">
+                            <h4>常用信号源</h4>
+                            <p><b>Constant</b>：输出恒定值<br>
+                            <b>Sine Wave</b>：正弦波，可设振幅、频率、相位<br>
+                            <b>Step</b>：阶跃信号，可设阶跃时间和幅值<br>
+                            <b>Ramp</b>：斜坡信号，斜率可控<br>
+                            <b>Pulse Generator</b>：脉冲序列<br>
+                            <b>Random Number</b>：高斯分布随机数<br>
+                            <b>From Workspace</b>：从 MATLAB 工作区导入数据<br>
+                            <b>From File</b>：从 MAT 文件读取数据</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="code-block">
+<pre><span class="comment">% 从 MATLAB 工作区创建信号</span>
+t = <span class="number">0</span>:<span class="number">0.01</span>:<span class="number">10</span>;
+signal = sin(<span class="number">2</span>*pi*t) + <span class="number">0.5</span>*cos(<span class="number">4</span>*pi*t);
+mySignal = timeseries(signal, t);
+
+<span class="comment">% 在 Simulink 中使用 From Workspace 模块</span>
+<span class="comment">% 设置 Data 参数为 'mySignal'</span>
+</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>2.3 信号输出模块详解</h3>
+                <p>Sinks 库用于观察、记录和输出仿真结果。</p>
+
+                <div class="highlight-box">
+                    <h4>常用输出模块</h4>
+                    <p><b>Scope</b>：示波器，实时显示波形，支持多通道<br>
+                    <b>Floating Scope</b>：浮动示波器，无需连线<br>
+                    <b>XY Graph</b>：绘制 X-Y 曲线<br>
+                    <b>To Workspace</b>：将数据保存到 MATLAB 工作区<br>
+                    <b>To File</b>：将数据保存到 MAT 文件<br>
+                    <b>Display</b>：数字显示<br>
+                    <b>Stop Simulation</b>：条件停止仿真</p>
+                </div>
+
+                <div class="tip-box">
+                    <h4>💡 Scope 使用技巧</h4>
+                    <p>• 右键点击 Scope 界面可打开 "Configuration Properties" 设置采样、触发等参数<br>
+                    • 点击 "View → Style" 可修改线条颜色、线型<br>
+                    • 勾选 "Log data to workspace" 可将波形数据导出到 MATLAB<br>
+                    • 使用 "Cursor Measurements" 进行精确的波形测量</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>2.4 信号线操作</h3>
+                <p>信号线是模块之间的连接，承载数据流。掌握信号线操作是高效建模的关键。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>操作</th>
+                            <th>方法</th>
+                            <th>说明</th>
+                        </tr>
+                        <tr>
+                            <td>连接模块</td>
+                            <td>点击输出端口，拖动到输入端口</td>
+                            <td>自动创建信号线</td>
+                        </tr>
+                        <tr>
+                            <td>分支信号</td>
+                            <td>Ctrl + 点击信号线并拖动</td>
+                            <td>一个信号分发到多个模块</td>
+                        </tr>
+                        <tr>
+                            <td>移动信号线</td>
+                            <td>点击并拖动线段</td>
+                            <td>调整信号线路径</td>
+                        </tr>
+                        <tr>
+                            <td>删除信号线</td>
+                            <td>选中后按 Delete 键</td>
+                            <td>移除连接</td>
+                        </tr>
+                        <tr>
+                            <td>信号标签</td>
+                            <td>双击信号线输入名称</td>
+                            <td>命名信号，便于识别</td>
+                        </tr>
+                        <tr>
+                            <td>信号维度显示</td>
+                            <td>Format → Port/Signal Displays → Signal Dimensions</td>
+                            <td>显示信号维度信息</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>2.5 信号数据类型</h3>
+                <p>Simulink 支持多种数据类型，正确选择数据类型对仿真精度和效率至关重要。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>数据类型</th>
+                            <th>说明</th>
+                            <th>应用场景</th>
+                        </tr>
+                        <tr>
+                            <td>double</td>
+                            <td>双精度浮点（默认）</td>
+                            <td>一般数值计算</td>
+                        </tr>
+                        <tr>
+                            <td>single</td>
+                            <td>单精度浮点</td>
+                            <td>节省内存，嵌入式应用</td>
+                        </tr>
+                        <tr>
+                            <td>int8/16/32</td>
+                            <td>有符号整数</td>
+                            <td>定点运算，硬件实现</td>
+                        </tr>
+                        <tr>
+                            <td>uint8/16/32</td>
+                            <td>无符号整数</td>
+                            <td>图像处理，计数器</td>
+                        </tr>
+                        <tr>
+                            <td>boolean</td>
+                            <td>布尔型</td>
+                            <td>逻辑运算</td>
+                        </tr>
+                        <tr>
+                            <td>fixed-point</td>
+                            <td>定点数</td>
+                            <td>嵌入式代码生成</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚠️ 数据类型注意事项</h4>
+                    <p>• 连接不同数据类型的模块时，可能需要使用 Data Type Conversion 模块进行转换<br>
+                    • 在模型配置中可设置 "Underspecified data types" 诊断级别<br>
+                    • 定点数建模需要 Fixed-Point Designer 工具箱支持</p>
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 创建一个模型，使用 Step 信号通过 Gain 模块（增益为 2）后显示在 Scope 中<br>
+                2. 使用 Mux 模块将正弦波和方波合并，同时显示在 Scope 的两个通道中<br>
+                3. 使用 To Workspace 模块将仿真结果保存为 MATLAB 变量，并在命令行绘制图形<br>
+                4. 尝试修改信号的数据类型，观察仿真结果的变化</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第3课 ==================== -->
+        <div class="lesson" id="lesson3">
+            <div class="lesson-header">
+                <div class="lesson-badge">第3课</div>
+                <div class="lesson-title">数学运算与逻辑模块</div>
+            </div>
+
+            <div class="section">
+                <h3>3.1 Math Operations 库</h3>
+                <p>Math Operations 库提供基本的算术运算、三角函数、复数运算等功能，是构建数学模型的核心工具。</p>
+
+                <div class="two-column">
+                    <div>
+                        <div class="highlight-box">
+                            <h4>基本运算模块</h4>
+                            <p><b>Sum</b>：加减运算，支持多输入<br>
+                            <b>Product</b>：乘除运算<br>
+                            <b>Gain</b>：增益（常数乘法）<br>
+                            <b>Abs</b>：绝对值<br>
+                            <b>Sign</b>：符号函数<br>
+                            <b>Math Function</b>：幂、对数、指数等<br>
+                            <b>Trigonometric Function</b>：三角函数<br>
+                            <b>MinMax</b>：取最大/最小值<br>
+                            <b>Saturation</b>：限幅</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="code-block">
+<pre><span class="comment">% Sum 模块参数示例</span>
+<span class="comment">% List of signs: |++- 表示 u1 + u2 - u3</span>
+<span class="comment">% Icon shape: rectangular 或 round</span>
+
+<span class="comment">% Gain 模块参数</span>
+<span class="comment">% Gain: 2.5 或 [1 2; 3 4]（矩阵增益）</span>
+<span class="comment">% Multiplication: Element-wise 或 Matrix</span>
+</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>3.2 矩阵与向量运算</h3>
+                <p>Simulink 支持标量、向量、矩阵运算，通过正确配置模块参数可以实现复杂的矩阵操作。</p>
+
+                <div class="highlight-box">
+                    <h4>矩阵运算模块</h4>
+                    <p><b>Matrix Gain</b>：矩阵乘法 y = K*u<br>
+                    <b>Matrix Concatenate</b>：矩阵拼接<br>
+                    <b>Reshape</b>：改变矩阵维度<br>
+                    <b>Permute Dimensions</b>：维度置换<br>
+                    <b>Assignment</b>：矩阵元素赋值<br>
+                    <b>Extract Diagonal</b>：提取对角线<br>
+                    <b>Matrix Concatenate</b>：水平/垂直拼接</p>
+                </div>
+
+                <div class="diagram-desc">
+[Constant] --[3x1]--> [Matrix Gain: 2x3] --[2x1]--> [Scope]
+  输入向量            矩阵乘法              输出向量
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>3.3 逻辑与关系运算</h3>
+                <p>Logic and Bit Operations 库提供布尔逻辑、比较运算和位操作，用于实现条件判断和逻辑控制。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>模块名称</th>
+                            <th>功能</th>
+                            <th>参数示例</th>
+                        </tr>
+                        <tr>
+                            <td>Logical Operator</td>
+                            <td>逻辑运算（AND/OR/NOT/XOR等）</td>
+                            <td>Operator: AND, Inputs: 2</td>
+                        </tr>
+                        <tr>
+                            <td>Relational Operator</td>
+                            <td>关系运算（==/!=/>/<等）</td>
+                            <td>Operator: >, 输出 boolean</td>
+                        </tr>
+                        <tr>
+                            <td>Compare To Zero</td>
+                            <td>与零比较</td>
+                            <td>Operator: ==</td>
+                        </tr>
+                        <tr>
+                            <td>Compare To Constant</td>
+                            <td>与常数比较</td>
+                            <td>Constant: 5, Operator: >=</td>
+                        </tr>
+                        <tr>
+                            <td>Switch</td>
+                            <td>条件选择</td>
+                            <td>Threshold: 0.5</td>
+                        </tr>
+                        <tr>
+                            <td>Multiport Switch</td>
+                            <td>多路选择</td>
+                            <td>Number of data ports: 3</td>
+                        </tr>
+                        <tr>
+                            <td>Interval Test</td>
+                            <td>区间测试</td>
+                            <td>Interval: [0, 10]</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>3.4 Switch 模块详解</h3>
+                <p>Switch 模块是条件控制的核心，根据控制信号的值在两个输入之间选择。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% Switch 模块工作原理</span>
+<span class="comment">% 输入端口：u1(顶部), u2(中部), u3(底部/控制)</span>
+<span class="comment">% 控制条件：u3 满足条件时输出 u1，否则输出 u2</span>
+
+<span class="comment">% 参数设置：</span>
+<span class="comment">% Criteria for passing first input: u2 >= Threshold</span>
+<span class="comment">% Threshold: 0.5</span>
+<span class="comment">% 含义：当控制信号 >= 0.5 时，输出 u1；否则输出 u2</span>
+</pre>
+                </div>
+
+                <div class="diagram-desc">
+        [Signal A] ----->
+                        |----> [Switch] ----> [Scope]
+        [Signal B] ----->      (控制信号)
+        [Control]  ------->
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>3.5 查找表 (Lookup Tables)</h3>
+                <p>Lookup Table 模块通过插值实现非线性映射，常用于查表计算、标定数据等场景。</p>
+
+                <div class="highlight-box">
+                    <h4>查找表类型</h4>
+                    <p><b>1-D Lookup Table</b>：一维查表 y = f(x)<br>
+                    <b>2-D Lookup Table</b>：二维查表 z = f(x,y)<br>
+                    <b>n-D Lookup Table</b>：多维查表<br>
+                    <b>Prelookup</b>：预查找（与 Interpolation 配合使用）<br>
+                    <b>Interpolation Using Prelookup</b>：使用预查找结果插值</p>
+                </div>
+
+                <div class="code-block">
+<pre><span class="comment">% 1-D Lookup Table 参数设置</span>
+<span class="comment">% Table data: [0, 2, 4, 6, 8, 10]</span>
+<span class="comment">% Breakpoints 1: [0, 1, 2, 3, 4, 5]</span>
+<span class="comment">% 表示：x=0->y=0, x=1->y=2, x=2->y=4, ...</span>
+<span class="comment">% Interpolation method: Linear</span>
+<span class="comment">% Extrapolation method: Clip</span>
+</pre>
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 构建一个分段线性函数：当输入 < 0 时输出 -1；当 0 ≤ 输入 < 5 时输出输入值；当输入 ≥ 5 时输出 1（使用 Switch 模块）<br>
+                2. 使用 Lookup Table 实现 sin(x) 在 [0, 2π] 范围内的查表，比较与直接 sin 运算的精度差异<br>
+                3. 创建一个模型，实现 y = 2*x^2 + 3*x + 1 的二次函数计算<br>
+                4. 使用逻辑模块实现一个全加器（Full Adder）</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第4课 ==================== -->
+        <div class="lesson" id="lesson4">
+            <div class="lesson-header">
+                <div class="lesson-badge">第4课</div>
+                <div class="lesson-title">连续与离散系统建模</div>
+            </div>
+
+            <div class="section">
+                <h3>4.1 连续系统建模</h3>
+                <p>连续系统用微分方程描述，Simulink 的 Continuous 库提供积分器、传递函数、状态空间等模块。</p>
+
+                <div class="highlight-box">
+                    <h4>Continuous 库核心模块</h4>
+                    <p><b>Integrator</b>：积分器，实现 1/s，可设初始条件<br>
+                    <b>Derivative</b>：微分器，实现 s（慎用，易引入噪声）<br>
+                    <b>Transfer Fcn</b>：传递函数，分子/分母多项式<br>
+                    <b>State-Space</b>：状态空间模型 (A,B,C,D)<br>
+                    <b>Zero-Pole</b>：零极点增益形式<br>
+                    <b>Transport Delay</b>：传输延迟<br>
+                    <b>Variable Transport Delay</b>：可变延迟</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>4.2 积分器 (Integrator) 详解</h3>
+                <p>Integrator 是连续系统建模中最常用的模块，理解其参数配置至关重要。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>参数</th>
+                            <th>说明</th>
+                            <th>示例</th>
+                        </tr>
+                        <tr>
+                            <td>Initial condition</td>
+                            <td>初始条件</td>
+                            <td>0, 或外部输入</td>
+                        </tr>
+                        <tr>
+                            <td>Initial condition source</td>
+                            <td>初始条件来源</td>
+                            <td>internal / external</td>
+                        </tr>
+                        <tr>
+                            <td>Limit output</td>
+                            <td>输出限幅</td>
+                            <td>勾选后设 Upper/Lower limit</td>
+                        </tr>
+                        <tr>
+                            <td>Wrap state</td>
+                            <td>状态环绕（如角度）</td>
+                            <td>用于周期性信号</td>
+                        </tr>
+                        <tr>
+                            <td>Reset</td>
+                            <td>外部复位信号</td>
+                            <td>rising / falling / either</td>
+                        </tr>
+                        <tr>
+                            <td>Absolute tolerance</td>
+                            <td>绝对容差</td>
+                            <td>auto 或自定义值</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="diagram-desc">
+示例：弹簧-质量-阻尼系统
+m*x'' + c*x' + k*x = F(t)
+
+转换为状态方程：
+x1' = x2
+x2' = (F - c*x2 - k*x1) / m
+
+[Step: F] ---> [Sum] ---> [Gain: 1/m] ---> [Integrator: x2'] 
+                  ^                              |
+                  |                              v
+            [Gain: -c] <--- [Integrator: x2] ---> [Scope]
+            [Gain: -k] <--- [Integrator: x1] 
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>4.3 传递函数模块</h3>
+                <p>Transfer Fcn 模块直接实现有理传递函数，适合已知系统传递函数的情况。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 传递函数 G(s) = (2s + 3) / (s^2 + 4s + 5)</span>
+<span class="comment">% Numerator coefficients: [2, 3]</span>
+<span class="comment">% Denominator coefficients: [1, 4, 5]</span>
+
+<span class="comment">% 注意：系数按降幂排列，s^n 到 s^0</span>
+<span class="comment">% 分子阶数不能超过分母阶数</span>
+</pre>
+                </div>
+
+                <div class="tip-box">
+                    <h4>💡 传递函数与状态空间转换</h4>
+                    <p>在 MATLAB 中可以使用以下命令相互转换：</p>
+                    <p><span class="function">tf2ss</span>：传递函数转状态空间<br>
+                    <span class="function">ss2tf</span>：状态空间转传递函数<br>
+                    <span class="function">zpk</span>：创建零极点增益模型</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>4.4 离散系统建模</h3>
+                <p>离散系统用差分方程描述，适用于数字控制器、采样数据系统等场景。</p>
+
+                <div class="highlight-box">
+                    <h4>Discrete 库核心模块</h4>
+                    <p><b>Unit Delay</b>：单位延迟 z^(-1)<br>
+                    <b>Memory</b>：记忆模块（上一时刻值）<br>
+                    <b>Zero-Order Hold</b>：零阶保持器<br>
+                    <b>First-Order Hold</b>：一阶保持器<br>
+                    <b>Discrete Transfer Fcn</b>：离散传递函数<br>
+                    <b>Discrete State-Space</b>：离散状态空间<br>
+                    <b>Discrete Filter</b>：离散滤波器（IIR/FIR）<br>
+                    <b>Difference</b>：差分运算</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>4.5 采样时间与离散化</h3>
+                <p>离散模块需要设置采样时间，理解采样时间的概念对混合系统建模至关重要。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>采样时间设置</th>
+                            <th>含义</th>
+                            <th>应用场景</th>
+                        </tr>
+                        <tr>
+                            <td>-1 (继承)</td>
+                            <td>继承输入信号的采样时间</td>
+                            <td>一般离散模块</td>
+                        </tr>
+                        <tr>
+                            <td>0 (连续)</td>
+                            <td>连续采样</td>
+                            <td>连续模块</td>
+                        </tr>
+                        <tr>
+                            <td>[0.1, 0] (固定步长)</td>
+                            <td>每 0.1 秒采样一次，偏移 0</td>
+                            <td>固定采样率系统</td>
+                        </tr>
+                        <tr>
+                            <td>[0.1, 0.05] (偏移)</td>
+                            <td>采样周期 0.1s，偏移 0.05s</td>
+                            <td>多速率系统相位调整</td>
+                        </tr>
+                        <tr>
+                            <td>inf (常数)</td>
+                            <td>常量，不随时间变化</td>
+                            <td>Constant 模块</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚠️ 混合系统注意事项</h4>
+                    <p>• 连续信号进入离散模块前需要经过 Zero-Order Hold 或 Rate Transition 模块<br>
+                    • 不同采样率的模块之间需要 Rate Transition 模块进行速率转换<br>
+                    • 使用 "Sample Time Display" 查看模型中各模块的采样时间</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>4.6 PID 控制器建模实例</h3>
+                <p>通过构建一个 PID 控制器控制一阶惯性系统，综合运用连续系统建模知识。</p>
+
+                <div class="diagram-desc">
+[Step] ---> [Sum: 误差] ---> [PID Controller] ---> [Plant: 1/(s+1)] ---> [Scope]
+                ^                                              |
+                |                                              |
+                +------------------[反馈]------------------------+
+
+PID Controller:
+  P: Gain = Kp
+  I: Kp/Ti * Integrator
+  D: Kp*Td * Derivative (或近似实现)
+                </div>
+
+                <div class="code-block">
+<pre><span class="comment">% PID 参数整定（Ziegler-Nichols 方法）</span>
+<span class="comment">% 对于一阶惯性加延迟系统 K/(Ts+1)*e^(-Ls)</span>
+<span class="comment">% Kp = 1.2*T/(K*L)</span>
+<span class="comment">% Ti = 2*L</span>
+<span class="comment">% Td = 0.5*L</span>
+
+<span class="comment">% 也可使用 MATLAB 的 pidtune 函数</span>
+C = pidtune(G, <span class="string">'PID'</span>);
+</pre>
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 构建二阶系统 G(s) = ωn²/(s² + 2ζωn*s + ωn²)，改变阻尼比 ζ 观察阶跃响应（过阻尼、临界阻尼、欠阻尼）<br>
+                2. 将连续 PID 控制器离散化，比较连续和离散控制的性能差异<br>
+                3. 构建一个数字滤波器（如 50Hz 陷波器），观察其对含噪声信号的滤波效果<br>
+                4. 实现一个多速率系统：控制器 100Hz，被控对象 1kHz，观察 Rate Transition 的作用</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第5课 ==================== -->
+        <div class="lesson" id="lesson5">
+            <div class="lesson-header">
+                <div class="lesson-badge">第5课</div>
+                <div class="lesson-title">子系统与模型组织</div>
+            </div>
+
+            <div class="section">
+                <h3>5.1 子系统概述</h3>
+                <p>子系统（Subsystem）是将多个模块封装为一个功能单元的技术，是构建复杂模型的基础。通过子系统可以实现模块化设计、提高模型可读性、便于团队协作。</p>
+
+                <div class="highlight-box">
+                    <h4>🎯 子系统优势</h4>
+                    <p>• <b>层次化设计</b>：将复杂模型分解为可管理的模块<br>
+                    • <b>代码复用</b>：同一子系统可在多处使用<br>
+                    • <b>接口清晰</b>：通过输入/输出端口定义明确边界<br>
+                    • <b>保护知识产权</b>：可加密子系统内容<br>
+                    • <b>便于测试</b>：可单独验证子系统功能</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>5.2 创建子系统的方法</h3>
+                <p>Simulink 提供多种创建子系统的方式，适应不同场景需求。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>方法</th>
+                            <th>操作步骤</th>
+                            <th>适用场景</th>
+                        </tr>
+                        <tr>
+                            <td>从已有模块创建</td>
+                            <td>选中多个模块 → 右键 → Create Subsystem from Selection</td>
+                            <td>整理已有模型</td>
+                        </tr>
+                        <tr>
+                            <td>新建空子系统</td>
+                            <td>从 Ports & Subsystems 库拖拽 Subsystem 模块</td>
+                            <td>从零开始设计</td>
+                        </tr>
+                        <tr>
+                            <td>原子子系统</td>
+                            <td>创建子系统后设置 Block Parameters → Treat as atomic unit</td>
+                            <td>需要独立采样时间</td>
+                        </tr>
+                        <tr>
+                            <td>条件子系统</td>
+                            <td>使用 Enabled/Triggered/Function-Call Subsystem</td>
+                            <td>事件驱动逻辑</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>5.3 条件执行子系统</h3>
+                <p>条件子系统只在特定条件下执行，用于实现事件驱动、状态切换等复杂逻辑。</p>
+
+                <div class="two-column">
+                    <div>
+                        <div class="highlight-box">
+                            <h4>条件子系统类型</h4>
+                            <p><b>Enabled Subsystem</b>：使能子系统，控制信号 > 0 时执行<br>
+                            <b>Triggered Subsystem</b>：触发子系统，信号边沿触发执行<br>
+                            <b>Enabled and Triggered</b>：使能+触发，双重条件<br>
+                            <b>Function-Call Subsystem</b>：函数调用子系统<br>
+                            <b>Action Subsystem</b>：动作子系统（与 SwitchCase 配合）<br>
+                            <b>For Iterator</b>：循环子系统<br>
+                            <b>While Iterator</b>：While 循环子系统</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="diagram-desc">
+[Control Signal] ---> [Enabled Subsystem]
+                         [In1] ---> [Gain] ---> [Out1]
+
+触发子系统示例：
+[Pulse] ---> [Triggered Subsystem]
+              [In1] ---> [Integrator] ---> [Out1]
+              (只在脉冲上升沿执行)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>5.4 模型引用 (Model Reference)</h3>
+                <p>模型引用允许在一个模型中嵌入另一个独立模型文件，实现真正的模块化开发和代码复用。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 模型引用配置</span>
+<span class="comment">% 1. 创建被引用模型（必须有输入/输出端口）</span>
+<span class="comment">% 2. 在主模型中放置 Model 模块</span>
+<span class="comment">% 3. 设置 Model name 参数为被引用模型文件名</span>
+
+<span class="comment">% 模型引用模式</span>
+<span class="comment">% Normal：单独仿真每个模型</span>
+<span class="comment">% Accelerator：编译为二进制加速仿真</span>
+<span class="comment">% SIL/PIL：软件在环/处理器在环测试</span>
+</pre>
+                </div>
+
+                <div class="tip-box">
+                    <h4>💡 模型引用最佳实践</h4>
+                    <p>• 被引用模型必须配置好 Configuration Parameters<br>
+                    • 使用 "Model Workspace" 管理模型参数，避免命名冲突<br>
+                    • 通过 "Model Advisor" 检查模型引用兼容性<br>
+                    • 使用 "Protected Model" 保护知识产权</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>5.5 库模块与自定义库</h3>
+                <p>创建自定义库可以将常用模块或子系统打包，便于在多个项目中复用。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 创建自定义库的步骤</span>
+<span class="comment">% 1. 在 Simulink 中新建 Library</span>
+<span class="comment">% 2. 添加常用模块或子系统</span>
+<span class="comment">% 3. 设置模块参数和外观</span>
+<span class="comment">% 4. 保存为 .slx 文件到 MATLAB 路径</span>
+<span class="comment">% 5. 使用 slblocks.m 配置库浏览器显示</span>
+
+<span class="comment">% slblocks.m 示例</span>
+<span class="keyword">function</span> blkStruct = slblocks
+    Browser.Library = <span class="string">'myCustomLib'</span>;
+    Browser.Name = <span class="string">'My Custom Library'</span>;
+    blkStruct.Browser = Browser;
+<span class="keyword">end</span>
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>5.6 信号总线 (Bus)</h3>
+                <p>Bus 信号将多个信号捆绑在一起传输，简化模型连线，提高可读性。</p>
+
+                <div class="highlight-box">
+                    <h4>Bus 相关模块</h4>
+                    <p><b>Bus Creator</b>：创建总线信号<br>
+                    <b>Bus Selector</b>：从总线中选择信号<br>
+                    <b>Bus Assignment</b>：修改总线中的特定信号<br>
+                    <b>In Bus Element / Out Bus Element</b>：总线端口元素<br>
+                    <b>Signal Specification</b>：信号属性定义</p>
+                </div>
+
+                <div class="diagram-desc">
+[Signal1] --->
+[Signal2] ---> [Bus Creator] ---> [Bus Selector] ---> [Scope1]
+[Signal3] --->                    (选择 Signal1,3) ---> [Scope2]
+
+Bus Object 定义（MATLAB）：
+myBus = Simulink.Bus;
+myBus.Elements(1) = Simulink.BusElement('speed');
+myBus.Elements(2) = Simulink.BusElement('position');
+assignin('base', 'myBus', myBus);
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 将一个已有的复杂模型（如 PID 控制系统）重构为子系统层次结构：控制器子系统、被控对象子系统、观测器子系统<br>
+                2. 创建一个 Enabled Subsystem，实现 "当温度 > 50°C 时启动冷却系统" 的逻辑<br>
+                3. 创建自定义库，包含常用的滤波器子系统（低通、高通、带通）<br>
+                4. 使用 Bus 信号重构一个多输入多输出的电机控制模型</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第6课 ==================== -->
+        <div class="lesson" id="lesson6">
+            <div class="lesson-header">
+                <div class="lesson-badge">第6课</div>
+                <div class="lesson-title">仿真参数配置与求解器</div>
+            </div>
+
+            <div class="section">
+                <h3>6.1 仿真配置参数概览</h3>
+                <p>Configuration Parameters 决定了仿真的精度、速度和稳定性。通过 Simulation → Model Configuration Parameters 打开设置对话框。</p>
+
+                <div class="highlight-box">
+                    <h4>主要配置类别</h4>
+                    <p><b>Solver</b>：求解器类型、步长设置<br>
+                    <b>Data Import/Export</b>：数据导入导出设置<br>
+                    <b>Optimization</b>：仿真优化选项<br>
+                    <b>Diagnostics</b>：诊断消息级别<br>
+                    <b>Hardware Implementation</b>：目标硬件设置<br>
+                    <b>Model Referencing</b>：模型引用设置<br>
+                    <b>Code Generation</b>：代码生成选项</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>6.2 求解器类型选择</h3>
+                <p>求解器是 Simulink 仿真的核心，负责数值积分求解微分方程。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>求解器类型</th>
+                            <th>特点</th>
+                            <th>适用场景</th>
+                        </tr>
+                        <tr>
+                            <td>ode45 (Dormand-Prince)</td>
+                            <td>变步长，4-5阶，默认推荐</td>
+                            <td>大多数连续系统</td>
+                        </tr>
+                        <tr>
+                            <td>ode23 (Bogacki-Shampine)</td>
+                            <td>变步长，2-3阶，精度较低</td>
+                            <td>轻度刚性系统，快速仿真</td>
+                        </tr>
+                        <tr>
+                            <td>ode113 (Adams)</td>
+                            <td>变步长，多步法，高精度</td>
+                            <td>高精度要求，平滑系统</td>
+                        </tr>
+                        <tr>
+                            <td>ode15s (NDF)</td>
+                            <td>变步长，刚性系统求解器</td>
+                            <td>刚性系统（特征值差异大）</td>
+                        </tr>
+                        <tr>
+                            <td>ode23s (Rosenbrock)</td>
+                            <td>变步长，单步法刚性求解器</td>
+                            <td>刚性系统，ode15s 失效时</td>
+                        </tr>
+                        <tr>
+                            <td>ode23t (Trapezoidal)</td>
+                            <td>变步长，适度刚性</td>
+                            <td>物理模型，数值阻尼小</td>
+                        </tr>
+                        <tr>
+                            <td>ode23tb (TR-BDF2)</td>
+                            <td>变步长，刚性系统</td>
+                            <td> ode15s 的替代选择</td>
+                        </tr>
+                        <tr>
+                            <td>discrete</td>
+                            <td>固定步长，仅离散</td>
+                            <td>纯离散系统</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>6.3 步长设置</h3>
+                <p>步长设置直接影响仿真精度和速度，需要根据系统特性合理选择。</p>
+
+                <div class="two-column">
+                    <div>
+                        <div class="highlight-box">
+                            <h4>变步长设置</h4>
+                            <p><b>Max step size</b>：最大步长，默认 auto（仿真时间/50）<br>
+                            <b>Min step size</b>：最小步长，防止过慢<br>
+                            <b>Initial step size</b>：初始步长<br>
+                            <b>Relative tolerance</b>：相对容差（默认 1e-3）<br>
+                            <b>Absolute tolerance</b>：绝对容差（默认 auto）<br>
+                            <b>Shape preservation</b>：波形保持选项</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="highlight-box">
+                            <h4>固定步长设置</h4>
+                            <p><b>Fixed-step size</b>：固定步长值<br>
+                            <b>Tasking mode</b>：任务模式<br>
+                            &nbsp;&nbsp;• Auto<br>
+                            &nbsp;&nbsp;• SingleTasking（单任务）<br>
+                            &nbsp;&nbsp;• MultiTasking（多任务）<br>
+                            <b>Periodic sample time constraint</b>：<br>
+                            &nbsp;&nbsp;• Unconstrained<br>
+                            &nbsp;&nbsp;• Ensure sample time independent</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚠️ 步长选择原则</h4>
+                    <p>• 系统最高频率的 1/10 到 1/20 作为最大步长参考<br>
+                    • 固定步长仿真时，步长越小精度越高但速度越慢<br>
+                    • 变步长仿真时，容差越小精度越高但步数越多<br>
+                    • 刚性系统必须使用刚性求解器（ode15s, ode23s 等）<br>
+                    • 实时仿真必须使用固定步长</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>6.4 数据导入导出</h3>
+                <p>配置仿真数据的输入来源和输出保存方式，实现与 MATLAB 工作区的数据交互。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% Data Import/Export 配置</span>
+<span class="comment">% Output 选项：</span>
+<span class="comment">%   Time: tout</span>
+<span class="comment">%   States: xout</span>
+<span class="comment">%   Output: yout</span>
+<span class="comment">%   Final states: xFinal</span>
+
+<span class="comment">% 格式选项：</span>
+<span class="comment">%   Array, Structure, Structure with time</span>
+
+<span class="comment">% 示例：保存输出到 Dataset 格式</span>
+set_param(model, <span class="string">'SaveOutput'</span>, <span class="string">'on'</span>);
+set_param(model, <span class="string">'SaveFormat'</span>, <span class="string">'Dataset'</span>);
+set_param(model, <span class="string">'OutputSaveName'</span>, <span class="string">'yout'</span>);
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>6.5 诊断与错误处理</h3>
+                <p>Diagnostics 设置可以在仿真前发现潜在问题，提高模型质量。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>诊断项</th>
+                            <th>说明</th>
+                            <th>建议设置</th>
+                        </tr>
+                        <tr>
+                            <td>Algebraic loop</td>
+                            <td>代数环检测</td>
+                            <td>error（必须解决）</td>
+                        </tr>
+                        <tr>
+                            <td>Min step size violation</td>
+                            <td>最小步长违规</td>
+                            <td>warning 或 error</td>
+                        </tr>
+                        <tr>
+                            <td>Unconnected block input</td>
+                            <td>未连接的输入端口</td>
+                            <td>warning</td>
+                        </tr>
+                        <tr>
+                            <td>Unconnected block output</td>
+                            <td>未连接的输出端口</td>
+                            <td>warning</td>
+                        </tr>
+                        <tr>
+                            <td>Solver data inconsistency</td>
+                            <td>求解器数据不一致</td>
+                            <td>none（调试时设 warning）</td>
+                        </tr>
+                        <tr>
+                            <td>Signal resolution</td>
+                            <td>信号解析</td>
+                            <td>warning</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>6.6 代数环问题</h3>
+                <p>代数环是 Simulink 仿真中常见的问题，指模块输出直接反馈到输入形成无延迟的闭环。</p>
+
+                <div class="highlight-box">
+                    <h4>代数环的表现与解决</h4>
+                    <p><b>表现</b>：仿真报错 "Algebraic loop detected" 或仿真极慢<br>
+                    <b>原因</b>：直接馈通模块（如 Gain, Sum）形成闭环且无延迟<br>
+                    <b>解决方法</b>：<br>
+                    &nbsp;&nbsp;1. 在环路中插入 Unit Delay 或 Memory 模块<br>
+                    &nbsp;&nbsp;2. 使用 Algebraic Constraint 模块<br>
+                    &nbsp;&nbsp;3. 重构模型，避免直接馈通闭环<br>
+                    &nbsp;&nbsp;4. 使用 IC 模块设置初始猜测值</p>
+                </div>
+
+                <div class="diagram-desc">
+代数环示例：
+[Sum] ---> [Gain: 2] ---> [Sum]
+   ^                        |
+   |------------------------|
+（这是代数环，因为 Gain 是直接馈通的）
+
+解决方法：插入延迟
+[Sum] ---> [Gain: 2] ---> [Unit Delay] ---> [Sum]
+   ^                                          |
+   |------------------------------------------|
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 使用不同求解器（ode45, ode15s, ode23）仿真同一个刚性系统，比较仿真时间和精度<br>
+                2. 调整 Relative tolerance 从 1e-1 到 1e-6，观察对仿真结果的影响<br>
+                3. 故意创建一个代数环模型，然后使用 Unit Delay 解决它<br>
+                4. 配置模型将仿真数据自动保存到 MATLAB 工作区，并编写脚本分析结果</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第7课 ==================== -->
+        <div class="lesson" id="lesson7">
+            <div class="lesson-header">
+                <div class="lesson-badge">第7课</div>
+                <div class="lesson-title">数据可视化与结果分析</div>
+            </div>
+
+            <div class="section">
+                <h3>7.1 Scope 高级使用</h3>
+                <p>Scope 是 Simulink 中最常用的可视化工具，掌握其高级功能可以更高效地分析仿真结果。</p>
+
+                <div class="highlight-box">
+                    <h4>Scope 配置选项</h4>
+                    <p><b>Number of input ports</b>：输入通道数<br>
+                    <b>Layout</b>：显示布局（如 2x2 网格）<br>
+                    <b>Time display offset</b>：时间偏移<br>
+                    <b>Time span</b>：显示时间范围<br>
+                    <b>Sample time</b>：采样时间<br>
+                    <b>Limit data points</b>：限制数据点数<br>
+                    <b>Save data to workspace</b>：保存数据到工作区</p>
+                </div>
+
+                <div class="tip-box">
+                    <h4>💡 Scope 使用技巧</h4>
+                    <p>• 右键点击 Scope 界面 → "Configuration Properties" 进行详细设置<br>
+                    • 使用 "View → Style" 修改线条颜色、线型、标记<br>
+                    • 勾选 "Log data to workspace" 可将波形导出为 MATLAB 变量<br>
+                    • "Cursor Measurements" 可进行精确的波形测量和标注<br>
+                    • "Signal Statistics" 显示信号的最大值、最小值、均值等统计信息</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>7.2 使用 MATLAB 进行后处理</h3>
+                <p>将 Simulink 仿真数据导出到 MATLAB 工作区后，可以利用 MATLAB 强大的数据分析和可视化功能进行深度分析。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 从 Simulink 获取仿真数据</span>
+simOut = sim(<span class="string">'myModel'</span>);
+t = simOut.tout;
+y = simOut.yout;
+
+<span class="comment">% 绘制多通道数据</span>
+figure;
+subplot(<span class="number">2</span>,<span class="number">1</span>,<span class="number">1</span>);
+plot(t, y(:,<span class="number">1</span>), <span class="string">'b-'</span>, <span class="string">'LineWidth'</span>, <span class="number">1.5</span>);
+title(<span class="string">'输出信号 1'</span>); xlabel(<span class="string">'时间 (s)'</span>); ylabel(<span class="string">'幅值'</span>);
+grid on;
+
+subplot(<span class="number">2</span>,<span class="number">1</span>,<span class="number">2</span>);
+plot(t, y(:,<span class="number">2</span>), <span class="string">'r--'</span>, <span class="string">'LineWidth'</span>, <span class="number">1.5</span>);
+title(<span class="string">'输出信号 2'</span>); xlabel(<span class="string">'时间 (s)'</span>); ylabel(<span class="string">'幅值'</span>);
+grid on;
+
+<span class="comment">% 频谱分析</span>
+Fs = <span class="number">1000</span>; <span class="comment">% 采样频率</span>
+Y = fft(y(:,<span class="number">1</span>));
+L = length(y);
+P2 = abs(Y/L);
+P1 = P2(<span class="number">1</span>:L/<span class="number">2</span>+<span class="number">1</span>);
+P1(<span class="number">2</span>:end-<span class="number">1</span>) = <span class="number">2</span>*P1(<span class="number">2</span>:end-<span class="number">1</span>);
+f = Fs*(<span class="number">0</span>:(L/<span class="number">2</span>))/L;
+
+figure;
+plot(f, P1);
+title(<span class="string">'单边幅值频谱'</span>); xlabel(<span class="string">'频率 (Hz)'</span>); ylabel(<span class="string">'幅值'</span>);
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>7.3 信号查看器 (Signal & Scope Manager)</h3>
+                <p>Signal & Scope Manager 提供了更灵活的信号查看方式，无需在模型中添加 Scope 模块。</p>
+
+                <div class="highlight-box">
+                    <h4>信号查看器功能</h4>
+                    <p><b>Signal Logging</b>：自动记录指定信号<br>
+                    <b>Simulation Data Inspector</b>：比较多次仿真结果<br>
+                    <b>Signal & Scope Manager</b>：管理信号查看器<br>
+                    <b>Connectors</b>：快速连接查看器到信号线</p>
+                </div>
+
+                <div class="code-block">
+<pre><span class="comment">% 启用信号记录</span>
+set_param(<span class="string">'myModel/signal_name'</span>, <span class="string">'DataLogging'</span>, <span class="string">'on'</span>);
+
+<span class="comment">% 使用 Simulation Data Inspector</span>
+Simulink.sdi.clear(); <span class="comment">% 清除之前的数据</span>
+sim(<span class="string">'myModel'</span>);
+Simulink.sdi.view(); <span class="comment">% 打开 SDI 界面</span>
+
+<span class="comment">% 比较两次仿真</span>
+Simulink.sdi.compareRuns(<span class="number">1</span>, <span class="number">2</span>);
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>7.4 模型线性化与分析</h3>
+                <p>Simulink 提供了线性化工具，可以从非线性模型中提取线性化模型，用于频域分析和控制器设计。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 模型线性化</span>
+<span class="comment">% 定义操作点（稳态工作点）</span>
+opspec = operspec(<span class="string">'myModel'</span>);
+[op, opreport] = findop(<span class="string">'myModel'</span>, opspec);
+
+<span class="comment">% 线性化</span>
+<span class="comment">% 输入和输出端口需要 Linear Analysis Points</span>
+linSys = linearize(<span class="string">'myModel'</span>, op);
+
+<span class="comment">% 绘制 Bode 图</span>
+figure;
+bode(linSys);
+grid on;
+title(<span class="string">'线性化模型的 Bode 图'</span>);
+
+<span class="comment">% 绘制根轨迹</span>
+figure;
+rlocus(linSys);
+grid on;
+
+<span class="comment">% 计算阶跃响应</span>
+figure;
+step(linSys);
+grid on;
+</pre>
+                </div>
+
+                <div class="tip-box">
+                    <h4>💡 线性化注意事项</h4>
+                    <p>• 线性化基于小信号假设，只在操作点附近有效<br>
+                    • 含有不连续模块（如 Saturation, Dead Zone）时，线性化结果可能不准确<br>
+                    • 使用 Model Linearizer App 可以进行交互式线性化分析<br>
+                    • 可以通过 trim 命令寻找稳态工作点</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>7.5 参数扫描与蒙特卡洛分析</h3>
+                <p>通过批量仿真和参数扫描，可以分析参数变化对系统性能的影响，评估系统鲁棒性。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 参数扫描示例：改变增益 K 观察阶跃响应</span>
+K_values = <span class="number">0.5</span>:<span class="number">0.5</span>:<span class="number">5</span>;
+figure; hold on;
+
+<span class="keyword">for</span> i = <span class="number">1</span>:length(K_values)
+    K = K_values(i);
+    set_param(<span class="string">'myModel/Gain'</span>, <span class="string">'Gain'</span>, num2str(K));
+    simOut = sim(<span class="string">'myModel'</span>, <span class="string">'StopTime'</span>, <span class="string">'10'</span>);
+    plot(simOut.tout, simOut.yout, <span class="string">'DisplayName'</span>, sprintf(<span class="string">'K=%.1f'</span>, K));
+<span class="keyword">end</span>
+
+legend(<span class="string">'show'</span>);
+title(<span class="string">'不同增益下的阶跃响应'</span>);
+xlabel(<span class="string">'时间 (s)'</span>); ylabel(<span class="string">'输出'</span>);
+grid on;
+
+<span class="comment">% 蒙特卡洛分析：参数随机变化</span>
+nRuns = <span class="number">100</span>;
+results = zeros(nRuns, <span class="number">1</span>);
+
+<span class="keyword">for</span> i = <span class="number">1</span>:nRuns
+    <span class="comment">% 随机生成参数（正态分布）</span>
+    K = normrnd(<span class="number">2</span>, <span class="number">0.3</span>); <span class="comment">% 均值2，标准差0.3</span>
+    set_param(<span class="string">'myModel/Gain'</span>, <span class="string">'Gain'</span>, num2str(K));
+    simOut = sim(<span class="string">'myModel'</span>);
+    results(i) = max(simOut.yout); <span class="comment">% 记录最大超调量</span>
+<span class="keyword">end</span>
+
+figure;
+histogram(results, <span class="number">20</span>);
+title(<span class="string">'最大超调量的分布'</span>);
+xlabel(<span class="string">'超调量'</span>); ylabel(<span class="string">'频次'</span>);
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>7.6 模型验证与测试</h3>
+                <p>Simulink 提供了多种验证工具，确保模型的正确性和可靠性。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>验证工具</th>
+                            <th>功能</th>
+                            <th>使用方法</th>
+                        </tr>
+                        <tr>
+                            <td>Signal Builder</td>
+                            <td>创建和管理测试信号</td>
+                            <td>Sources 库中拖拽使用</td>
+                        </tr>
+                        <tr>
+                            <td>Assertion</td>
+                            <td>断言验证</td>
+                            <td>Model Verification 库</td>
+                        </tr>
+                        <tr>
+                            <td>Check Static Range</td>
+                            <td>检查信号范围</td>
+                            <td>Model Verification 库</td>
+                        </tr>
+                        <tr>
+                            <td>Check Dynamic Range</td>
+                            <td>动态范围检查</td>
+                            <td>Model Verification 库</td>
+                        </tr>
+                        <tr>
+                            <td>Test Sequence</td>
+                            <td>测试序列</td>
+                            <td>Simulink Test 工具箱</td>
+                        </tr>
+                        <tr>
+                            <td>Simulink Design Verifier</td>
+                            <td>设计验证器</td>
+                            <td>自动生成测试用例</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 将一个复杂模型的多个信号通过 Signal Logging 记录，使用 Simulation Data Inspector 比较不同参数配置下的结果<br>
+                2. 对一个非线性控制系统进行线性化，绘制 Bode 图和阶跃响应，并与非线性仿真结果对比<br>
+                3. 进行参数扫描：改变 PID 控制器的 Kp 参数（0.1 到 10），记录并绘制超调量和调节时间的变化曲线<br>
+                4. 使用 Assertion 模块验证系统输出是否在预期范围内</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第8课 ==================== -->
+        <div class="lesson" id="lesson8">
+            <div class="lesson-header">
+                <div class="lesson-badge">第8课</div>
+                <div class="lesson-title">Stateflow 状态机建模</div>
+            </div>
+
+            <div class="section">
+                <h3>8.1 Stateflow 简介</h3>
+                <p>Stateflow 是 Simulink 的配套工具，用于建模和仿真基于状态机、流程图和状态转移图的复杂逻辑系统。它特别适合描述事件驱动、模式切换、调度逻辑等场景。</p>
+
+                <div class="highlight-box">
+                    <h4>🎯 Stateflow 核心能力</h4>
+                    <p>• <b>状态机建模</b>：层次化状态、并行状态、历史状态<br>
+                    • <b>事件驱动</b>：基于事件的触发和转移<br>
+                    • <b>流程图</b>：图形化逻辑决策流程<br>
+                    • <b>与 Simulink 集成</b>：无缝嵌入 Simulink 模型<br>
+                    • <b>C 语言动作</b>：使用类 C 语法编写状态动作和转移条件<br>
+                    • <b>代码生成</b>：自动生成嵌入式 C 代码</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>8.2 状态图基础</h3>
+                <p>Stateflow 图表由状态、转移、连接节点和注释组成。状态表示系统的某种工作模式，转移表示状态之间的切换条件。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>元素</th>
+                            <th>图形表示</th>
+                            <th>功能说明</th>
+                        </tr>
+                        <tr>
+                            <td>状态 (State)</td>
+                            <td>圆角矩形</td>
+                            <td>表示系统的一个工作模式</td>
+                        </tr>
+                        <tr>
+                            <td>转移 (Transition)</td>
+                            <td>带箭头的曲线</td>
+                            <td>状态之间的切换路径</td>
+                        </tr>
+                        <tr>
+                            <td>默认转移</td>
+                            <td>无源头的箭头</td>
+                            <td>指定初始状态</td>
+                        </tr>
+                        <tr>
+                            <td>连接节点 (Junction)</td>
+                            <td>圆形</td>
+                            <td>分支和汇合点</td>
+                        </tr>
+                        <tr>
+                            <td>历史节点</td>
+                            <td>带 H 的圆形</td>
+                            <td>记录上次离开时的子状态</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>8.3 状态动作语法</h3>
+                <p>Stateflow 使用类 C 语言编写状态动作，支持 entry、during、exit 三种时机执行的动作。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 状态动作语法示例</span>
+<span class="comment">% 状态标签格式：</span>
+<span class="comment">% 状态名</span>
+<span class="comment">% entry: 进入状态时执行</span>
+<span class="comment">% during: 处于状态时每个时间步执行</span>
+<span class="comment">% exit: 离开状态时执行</span>
+<span class="comment">% on event_name: 收到指定事件时执行</span>
+
+<span class="comment">% 示例：LED 控制状态</span>
+LED_Off
+entry: led_status = 0;
+       turn_off();
+during: monitor_button();
+
+LED_On
+entry: led_status = 1;
+       turn_on();
+       count = count + 1;
+during: check_timeout();
+exit:  save_state();
+</pre>
+                </div>
+
+                <div class="tip-box">
+                    <h4>💡 动作简写</h4>
+                    <p>• <b>entry</b> 可简写为 <b>en</b><br>
+                    • <b>during</b> 可简写为 <b>du</b><br>
+                    • <b>exit</b> 可简写为 <b>ex</b><br>
+                    • <b>bind</b>：绑定变量，只能在该状态中修改<br>
+                    • 多个动作可用分号或换行分隔</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>8.4 转移条件与事件</h3>
+                <p>转移条件是状态切换的依据，可以是布尔表达式、事件触发或时间条件。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 转移标签格式</span>
+<span class="comment">% [条件]{条件动作}/转移动作</span>
+
+<span class="comment">% 示例1：简单条件转移</span>
+[button_pressed == 1]
+
+<span class="comment">% 示例2：带事件触发</span>
+press_button[button_pressed == 1]
+
+<span class="comment">% 示例3：带动作</span>
+[timer > 10]{save_data()}/reset_timer()
+
+<span class="comment">% 示例4：时间延迟（after）</span>
+[after(5, sec)]  <span class="comment">% 5秒后触发</span>
+
+<span class="comment">% 示例5：持续时间（duration）</span>
+[temp > 100 && duration(temp > 100) > 3]  <span class="comment">% 高温持续3秒</span>
+
+<span class="comment">% 示例6：计数（count）</span>
+[count(press_button) >= 3]  <span class="comment">% 事件触发3次</span>
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>8.5 层次化状态与并行状态</h3>
+                <p>Stateflow 支持层次化状态（子状态）和并行状态（AND 状态），可以构建复杂的状态机结构。</p>
+
+                <div class="two-column">
+                    <div>
+                        <div class="highlight-box">
+                            <h4>层次化状态 (OR)</h4>
+                            <p>• 父状态包含多个互斥的子状态<br>
+                            • 同一时间只能处于一个子状态<br>
+                            • 子状态继承父状态的入口/出口动作<br>
+                            • 使用历史节点记录上次子状态</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="highlight-box">
+                            <h4>并行状态 (AND)</h4>
+                            <p>• 虚线分隔的并行区域<br>
+                            • 所有并行状态同时激活<br>
+                            • 各自独立执行和转移<br>
+                            • 使用 " decomposition: parallel" 设置</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="diagram-desc">
+层次化状态示例：交通灯
+[TrafficLight]
+  [Red] ----[timer>30]---> [Green]
+    ^                        |
+    |                        |
+  [Yellow]<---[timer>25]-----
+
+并行状态示例：汽车控制系统
+[CarControl] (parallel)
+  -------------------------
+  | [Engine]   | [Brake]   |
+  | [Running] | [Released]|
+  | [Stopped] | [Applied] |
+  -------------------------
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>8.6 与 Simulink 集成</h3>
+                <p>Stateflow 图表可以嵌入 Simulink 模型中作为 Chart 模块使用，实现状态机与连续系统的联合仿真。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 在 Simulink 中使用 Stateflow</span>
+<span class="comment">% 1. 从 Stateflow 库拖拽 Chart 模块到模型</span>
+<span class="comment">% 2. 双击打开 Stateflow 编辑器</span>
+<span class="comment">% 3. 在 Model Explorer 中定义数据</span>
+<span class="comment">% 4. 输入/输出端口自动与 Simulink 连接</span>
+
+<span class="comment">% Chart 模块参数</span>
+<span class="comment">% Update method: Inherited / Discrete / Continuous</span>
+<span class="comment">% Sample time: 0.01 (离散更新时)</span>
+<span class="comment">% Enable C-bit operations: 支持位运算</span>
+<span class="comment">% Initialize outputs: 初始化输出</span>
+</pre>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚠️ 数据类型注意事项</h4>
+                    <p>• 在 Model Explorer 中定义数据时，需指定 Scope（Input/Output/Local/Constant）<br>
+                    • 数据类型需与 Simulink 信号匹配<br>
+                    • 使用 "Resolve in Model Explorer" 管理数据<br>
+                    • 事件分为 Local（内部）和 Input from Simulink（外部触发）</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>8.7 实例：洗衣机控制状态机</h3>
+                <p>通过一个完整的洗衣机控制状态机实例，综合运用 Stateflow 知识。</p>
+
+                <div class="diagram-desc">
+[WasherControl]
+  entry: cycle_count = 0; total_time = 0;
+
+  [Idle]
+    entry: display("Ready");
+    during: check_door();
+    [door_closed && start_button] --> [Fill]
+
+  [Fill]
+    entry: open_valve(); timer = 0;
+    during: timer = timer + 1;
+    [water_level >= target] --> [Wash]
+    [after(10, min)] --> [Error]
+
+  [Wash]
+    entry: start_motor(); timer = 0;
+    during: timer = timer + 1;
+    [after(wash_time, min)] --> [Drain]
+
+  [Drain]
+    entry: open_drain(); timer = 0;
+    during: timer = timer + 1;
+    [water_level == 0] --> [Spin]
+
+  [Spin]
+    entry: start_spin(); timer = 0;
+    during: timer = timer + 1;
+    [after(spin_time, min)] --> [CheckCycle]
+
+  [CheckCycle]
+    entry: cycle_count = cycle_count + 1;
+    [cycle_count < max_cycles] --> [Fill]
+    [cycle_count >= max_cycles] --> [Complete]
+
+  [Complete]
+    entry: display("Done"); beep();
+    [reset_button] --> [Idle]
+
+  [Error]
+    entry: display("Error"); alarm();
+    [reset_button] --> [Idle]
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 创建一个简单的交通灯状态机：红 → 绿 → 黄 → 红，每个状态持续固定时间<br>
+                2. 使用层次化状态创建一个 "空调控制" 状态机：包含制冷、制热、通风等模式，每种模式下有运行/待机子状态<br>
+                3. 使用并行状态创建一个 "电梯控制" 模型：并行处理门控制、运行控制、楼层选择<br>
+                4. 将 Stateflow 图表嵌入 Simulink，实现一个带状态切换的 PID 参数自适应控制器</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第9课 ==================== -->
+        <div class="lesson" id="lesson9">
+            <div class="lesson-header">
+                <div class="lesson-badge">第9课</div>
+                <div class="lesson-title">S-Function 与自定义模块</div>
+            </div>
+
+            <div class="section">
+                <h3>9.1 S-Function 简介</h3>
+                <p>S-Function（System Function）是 Simulink 中用于实现自定义模块的编程接口。通过 S-Function，用户可以用 C/C++、MATLAB 或 Fortran 编写自定义算法，实现 Simulink 标准库无法提供的功能。</p>
+
+                <div class="highlight-box">
+                    <h4>🎯 S-Function 适用场景</h4>
+                    <p>• 实现复杂的数学算法或物理模型<br>
+                    • 集成现有的 C/C++ 代码到 Simulink<br>
+                    • 实现硬件驱动接口<br>
+                    • 创建具有特殊行为的自定义模块<br>
+                    • 优化仿真性能（C MEX S-Function 比 MATLAB S-Function 更快）<br>
+                    • 实现多速率、变步长等特殊需求</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>9.2 S-Function 类型</h3>
+                <p>Simulink 支持多种 S-Function 实现方式，各有优缺点。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>类型</th>
+                            <th>语言</th>
+                            <th>优点</th>
+                            <th>缺点</th>
+                        </tr>
+                        <tr>
+                            <td>Level-1 MATLAB</td>
+                            <td>MATLAB</td>
+                            <td>简单易学，快速原型</td>
+                            <td>功能有限，速度慢</td>
+                        </tr>
+                        <tr>
+                            <td>Level-2 MATLAB</td>
+                            <td>MATLAB</td>
+                            <td>功能丰富，支持多端口</td>
+                            <td>速度较慢</td>
+                        </tr>
+                        <tr>
+                            <td>C MEX</td>
+                            <td>C/C++</td>
+                            <td>速度快，功能最全</td>
+                            <td>需要编译，开发复杂</td>
+                        </tr>
+                        <tr>
+                            <td>Legacy Code Tool</td>
+                            <td>C/C++</td>
+                            <td>快速封装现有代码</td>
+                            <td>功能受限</td>
+                        </tr>
+                        <tr>
+                            <td>MATLAB System Block</td>
+                            <td>MATLAB 类</td>
+                            <td>面向对象，现代方法</td>
+                            <td>需要 System object</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>9.3 Level-2 MATLAB S-Function</h3>
+                <p>Level-2 MATLAB S-Function 使用 MATLAB 类实现，支持多输入多输出、动态端口等高级功能。</p>
+
+                <div class="code-block">
+<pre><span class="keyword">function</span> msfcn_times_two(block)
+<span class="comment">% Level-2 MATLAB S-Function 示例：将输入乘以2</span>
+  setup(block);
+<span class="keyword">end</span>
+
+<span class="keyword">function</span> setup(block)
+  <span class="comment">% 注册模块属性</span>
+  block.NumInputPorts  = <span class="number">1</span>;
+  block.NumOutputPorts = <span class="number">1</span>;
+
+  <span class="comment">% 设置端口属性</span>
+  block.InputPort(<span class="number">1</span>).Dimensions        = <span class="number">1</span>;
+  block.InputPort(<span class="number">1</span>).DirectFeedthrough = <span class="keyword">true</span>;
+  block.InputPort(<span class="number">1</span>).DatatypeID  = <span class="number">0</span>;  <span class="comment">% double</span>
+
+  block.OutputPort(<span class="number">1</span>).Dimensions   = <span class="number">1</span>;
+  block.OutputPort(<span class="number">1</span>).DatatypeID  = <span class="number">0</span>;
+
+  <span class="comment">% 设置采样时间 [0 0] 表示连续</span>
+  block.SampleTimes = [<span class="number">0</span> <span class="number">0</span>];
+
+  <span class="comment">% 注册方法</span>
+  block.RegBlockMethod(<span class="string">'Outputs'</span>, @Output);
+<span class="keyword">end</span>
+
+<span class="keyword">function</span> Output(block)
+  block.OutputPort(<span class="number">1</span>).Data = <span class="number">2</span> * block.InputPort(<span class="number">1</span>).Data;
+<span class="keyword">end</span>
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>9.4 C MEX S-Function</h3>
+                <p>C MEX S-Function 提供最完整的功能和最高的执行效率，是工程应用的首选。</p>
+
+                <div class="code-block">
+<pre><span class="comment">/* C MEX S-Function 示例：积分器 */</span>
+<span class="keyword">#define</span> S_FUNCTION_NAME  sfun_integrator
+<span class="keyword">#define</span> S_FUNCTION_LEVEL <span class="number">2</span>
+<span class="keyword">#include</span> <span class="string">"simstruc.h"</span>
+
+<span class="keyword">static</span> <span class="keyword">void</span> mdlInitializeSizes(SimStruct *S) {
+    ssSetNumSFcnParams(S, <span class="number">0</span>);
+    <span class="keyword">if</span> (ssGetNumSFcnParams(S) != ssGetSFcnParamsCount(S)) {
+        <span class="keyword">return</span>;
+    }
+
+    ssSetNumContStates(S, <span class="number">1</span>);    <span class="comment">/* 1个连续状态 */</span>
+    ssSetNumDiscStates(S, <span class="number">0</span>);
+
+    <span class="keyword">if</span> (!ssSetNumInputPorts(S, <span class="number">1</span>)) <span class="keyword">return</span>;
+    ssSetInputPortWidth(S, <span class="number">0</span>, <span class="number">1</span>);
+    ssSetInputPortDirectFeedThrough(S, <span class="number">0</span>, <span class="number">0</span>);
+
+    <span class="keyword">if</span> (!ssSetNumOutputPorts(S, <span class="number">1</span>)) <span class="keyword">return</span>;
+    ssSetOutputPortWidth(S, <span class="number">0</span>, <span class="number">1</span>);
+
+    ssSetNumSampleTimes(S, <span class="number">1</span>);
+    ssSetOptions(S, SS_OPTION_EXCEPTION_FREE_CODE);
+}
+
+<span class="keyword">static</span> <span class="keyword">void</span> mdlInitializeSampleTimes(SimStruct *S) {
+    ssSetSampleTime(S, <span class="number">0</span>, CONTINUOUS_SAMPLE_TIME);
+    ssSetOffsetTime(S, <span class="number">0</span>, <span class="number">0.0</span>);
+}
+
+<span class="keyword">#define</span> MDL_INITIALIZE_CONDITIONS
+<span class="keyword">static</span> <span class="keyword">void</span> mdlInitializeConditions(SimStruct *S) {
+    real_T *x0 = ssGetContStates(S);
+    x0[<span class="number">0</span>] = <span class="number">0.0</span>;  <span class="comment">/* 初始条件 */</span>
+}
+
+<span class="keyword">static</span> <span class="keyword">void</span> mdlOutputs(SimStruct *S, <span class="keyword">int_T</span> tid) {
+    real_T *y = ssGetOutputPortRealSignal(S, <span class="number">0</span>);
+    real_T *x = ssGetContStates(S);
+    y[<span class="number">0</span>] = x[<span class="number">0</span>];
+}
+
+<span class="keyword">static</span> <span class="keyword">void</span> mdlDerivatives(SimStruct *S) {
+    real_T *dx = ssGetdX(S);
+    real_T *u = ssGetInputPortRealSignal(S, <span class="number">0</span>);
+    dx[<span class="number">0</span>] = u[<span class="number">0</span>];  <span class="comment">/* dx/dt = u */</span>
+}
+
+<span class="keyword">static</span> <span class="keyword">void</span> mdlTerminate(SimStruct *S) {
+}
+
+<span class="keyword">#ifdef</span>  MATLAB_MEX_FILE
+<span class="keyword">#include</span> <span class="string">"simulink.c"</span>
+<span class="keyword">#else</span>
+<span class="keyword">#include</span> <span class="string">"cg_sfun.h"</span>
+<span class="keyword">#endif</span>
+</pre>
+                </div>
+
+                <div class="tip-box">
+                    <h4>💡 编译 C MEX S-Function</h4>
+                    <p>在 MATLAB 命令行使用 mex 命令编译：</p>
+                    <p><span class="function">mex sfun_integrator.c</span><br>
+                    编译成功后生成 .mexw64（Windows）或 .mexa64（Linux）文件</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>9.5 S-Function Builder</h3>
+                <p>S-Function Builder 是 Simulink 提供的图形化工具，可以自动生成 S-Function 代码框架，简化开发流程。</p>
+
+                <div class="highlight-box">
+                    <h4>S-Function Builder 使用步骤</h4>
+                    <p>1. 从 Simulink/User-Defined Functions 库拖拽 S-Function Builder<br>
+                    2. 在 "Initialization" 标签设置采样时间、参数个数<br>
+                    3. 在 "Data Properties" 标签定义输入/输出端口<br>
+                    4. 在 "Libraries" 标签添加外部库文件<br>
+                    5. 在 "Outputs"、"Derivatives"、"Update" 标签编写 C 代码<br>
+                    6. 点击 "Build" 按钮编译生成 S-Function<br>
+                    7. 在模型中使用生成的 S-Function</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>9.6 Legacy Code Tool</h3>
+                <p>Legacy Code Tool 用于快速将现有的 C 函数封装为 Simulink 模块，无需手动编写 S-Function。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% Legacy Code Tool 示例</span>
+<span class="comment">% 假设有现有 C 函数：void myFilter(double u, double* y);</span>
+
+<span class="comment">% 定义 Legacy Code Tool 规格</span>
+def = legacy_code(<span class="string">'initialize'</span>);
+def.SFunctionName = <span class="string">'sfun_myFilter'</span>;
+def.OutputFcnSpec = <span class="string">'void myFilter(double u1, double y1[1])'</span>;
+def.HeaderFiles = {<span class="string">'myFilter.h'</span>};
+def.SourceFiles = {<span class="string">'myFilter.c'</span>};
+
+<span class="comment">% 生成 S-Function</span>
+legacy_code(<span class="string">'sfcn_cmex_generate'</span>, def);
+legacy_code(<span class="string">'compile'</span>, def);
+legacy_code(<span class="string">'slblock_generate'</span>, def);
+
+<span class="comment">% 生成的模块会自动出现在当前模型中</span>
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>9.7 MATLAB System Block</h3>
+                <p>MATLAB System Block 是 Simulink 推荐的现代自定义模块方式，使用 MATLAB 类实现，支持代码生成。</p>
+
+                <div class="code-block">
+<pre><span class="keyword">classdef</span> MyIntegrator < matlab.System
+    <span class="comment">% MATLAB System object 示例</span>
+
+    properties
+        InitialCondition = <span class="number">0</span>
+    <span class="keyword">end</span>
+
+    properties (DiscreteState)
+        State
+    <span class="keyword">end</span>
+
+    methods (Access = protected)
+        <span class="keyword">function</span> setupImpl(obj)
+            <span class="comment">% 初始化</span>
+            obj.State = obj.InitialCondition;
+        <span class="keyword">end</span>
+
+        <span class="keyword">function</span> y = stepImpl(obj, u)
+            <span class="comment">% 每步执行</span>
+            obj.State = obj.State + u;
+            y = obj.State;
+        <span class="keyword">end</span>
+
+        <span class="keyword">function</span> resetImpl(obj)
+            <span class="comment">% 复位</span>
+            obj.State = obj.InitialCondition;
+        <span class="keyword">end</span>
+
+        <span class="keyword">function</span> [out1] = getOutputSizeImpl(~)
+            out1 = [<span class="number">1</span> <span class="number">1</span>];
+        <span class="keyword">end</span>
+
+        <span class="keyword">function</span> [out1] = getOutputDataTypeImpl(~)
+            out1 = <span class="string">'double'</span>;
+        <span class="keyword">end</span>
+    <span class="keyword">end</span>
+<span class="keyword">end</span>
+</pre>
+                </div>
+
+                <div class="tip-box">
+                    <h4>💡 MATLAB System Block 优势</h4>
+                    <p>• 纯 MATLAB 代码，无需编译<br>
+                    • 支持 Simulink Coder 代码生成<br>
+                    • 面向对象设计，易于维护<br>
+                    • 支持 Simulink 的仿真加速模式<br>
+                    • 可在 MATLAB 命令行独立测试</p>
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 编写一个 Level-2 MATLAB S-Function，实现带限幅的积分器（输出限制在 [-10, 10]）<br>
+                2. 使用 S-Function Builder 创建一个自定义的 FIR 滤波器模块<br>
+                3. 使用 Legacy Code Tool 封装一个现有的 C 语言 FFT 函数<br>
+                4. 编写一个 MATLAB System Block，实现一个简单的卡尔曼滤波器</p>
+            </div>
+        </div>
+
+        <!-- ==================== 第10课 ==================== -->
+        <div class="lesson" id="lesson10">
+            <div class="lesson-header">
+                <div class="lesson-badge">第10课</div>
+                <div class="lesson-title">代码生成与工程应用</div>
+            </div>
+
+            <div class="section">
+                <h3>10.1 Simulink Coder 简介</h3>
+                <p>Simulink Coder（原 Real-Time Workshop）是 Simulink 的代码生成工具，可以将 Simulink 模型自动转换为 C/C++ 代码，用于嵌入式系统开发、快速原型验证和硬件在环测试。</p>
+
+                <div class="highlight-box">
+                    <h4>🎯 代码生成应用场景</h4>
+                    <p>• <b>嵌入式部署</b>：生成代码下载到 MCU/DSP/FPGA<br>
+                    • <b>快速原型</b>：dSPACE、Speedgoat 等实时硬件<br>
+                    • <b>软件在环 (SIL)</b>：验证生成代码的功能正确性<br>
+                    • <b>处理器在环 (PIL)</b>：在目标处理器上验证<br>
+                    • <b>硬件在环 (HIL)</b>：与物理硬件联合测试<br>
+                    • <b>生产代码</b>：符合 AUTOSAR/MISRA 标准的汽车级代码</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>10.2 代码生成配置</h3>
+                <p>代码生成需要在 Configuration Parameters 中进行详细配置，确保生成的代码满足目标平台要求。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>配置项</th>
+                            <th>设置位置</th>
+                            <th>说明</th>
+                        </tr>
+                        <tr>
+                            <td>System target file</td>
+                            <td>Code Generation → Target selection</td>
+                            <td>ert.tlc（嵌入式）、grt.tlc（通用）、autosar.tlc</td>
+                        </tr>
+                        <tr>
+                            <td>Language</td>
+                            <td>Code Generation → Target selection</td>
+                            <td>C 或 C++</td>
+                        </tr>
+                        <tr>
+                            <td>Solver type</td>
+                            <td>Solver</td>
+                            <td>代码生成必须使用 Fixed-step</td>
+                        </tr>
+                        <tr>
+                            <td>Support floating-point numbers</td>
+                            <td>Hardware Implementation</td>
+                            <td>目标处理器是否支持浮点</td>
+                        </tr>
+                        <tr>
+                            <td>Device type</td>
+                            <td>Hardware Implementation</td>
+                            <td>选择目标芯片型号</td>
+                        </tr>
+                        <tr>
+                            <td>Optimization level</td>
+                            <td>Code Generation → Optimization</td>
+                            <td>代码优化级别</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="code-block">
+<pre><span class="comment">% 代码生成的 MATLAB 命令</span>
+<span class="comment">% 1. 配置模型</span>
+set_param(model, <span class="string">'SolverType'</span>, <span class="string">'Fixed-step'</span>);
+set_param(model, <span class="string">'SystemTargetFile'</span>, <span class="string">'ert.tlc'</span>);
+set_param(model, <span class="string">'TargetLang'</span>, <span class="string">'C'</span>);
+
+<span class="comment">% 2. 生成代码</span>
+slbuild(model);  <span class="comment">% 或 rtwbuild(model)</span>
+
+<span class="comment">% 3. 查看生成的代码</span>
+rtwreport(model);  <span class="comment">% 打开代码生成报告</span>
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>10.3 代码优化</h3>
+                <p>通过合理的模型设计和代码生成选项配置，可以生成高效、紧凑的嵌入式代码。</p>
+
+                <div class="two-column">
+                    <div>
+                        <div class="highlight-box">
+                            <h4>模型层面优化</h4>
+                            <p>• 使用原子子系统（Atomic Subsystem）<br>
+                            • 合并重复的模块（Block Reduction）<br>
+                            • 使用 Reusable Subsystem<br>
+                            • 优化数据类型（定点化）<br>
+                            • 消除冗余计算<br>
+                            • 使用 Inline parameters</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="highlight-box">
+                            <h4>代码生成优化</h4>
+                            <p>• <b>Loop unrolling</b>：循环展开<br>
+                            • <b>Expression folding</b>：表达式折叠<br>
+                            • <b>Conditional input branch execution</b>：条件分支优化<br>
+                            • <b>Reuse block outputs</b>：输出复用<br>
+                            • <b>Inline invariant signals</b>：内联常量<br>
+                            • <b>Pack Boolean data as bitfields</b>：位域打包</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>10.4 定点化与代码效率</h3>
+                <p>对于不支持浮点运算的嵌入式处理器，需要将模型转换为定点运算，显著提高代码效率。</p>
+
+                <div class="code-block">
+<pre><span class="comment">% 定点化流程（需要 Fixed-Point Designer）</span>
+<span class="comment">% 1. 收集仿真数据</span>
+fxptdlg;  <span class="comment">% 打开 Fixed-Point Tool</span>
+
+<span class="comment">% 2. 准备模型</span>
+set_param(model, <span class="string">'DataTypeOverride'</span>, <span class="string">'Double'</span>);
+set_param(model, <span class="string">'MinMaxOverflowLogging'</span>, <span class="string">'MinMaxAndOverflow'</span>);
+
+<span class="comment">% 3. 仿真收集范围</span>
+sim(model);
+
+<span class="comment">% 4. 自动提议数据类型</span>
+<span class="comment">% 在 Fixed-Point Tool 中点击 "Propose Data Types"</span>
+
+<span class="comment">% 5. 应用定点设置</span>
+<span class="comment">% 点击 "Apply Accepted"</span>
+
+<span class="comment">% 6. 验证定点模型</span>
+set_param(model, <span class="string">'DataTypeOverride'</span>, <span class="string">'UseLocalSettings'</span>);
+sim(model);
+<span class="comment">% 比较定点和浮点结果的差异</span>
+</pre>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚠️ 定点化注意事项</h4>
+                    <p>• 需要 Fixed-Point Designer 工具箱<br>
+                    • 注意溢出和精度损失问题<br>
+                    • 关键信号建议保留更高精度<br>
+                    • 使用 Data Type Optimization 自动优化字长<br>
+                    • 验证定点模型与浮点模型的等价性</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>10.5 SIL/PIL 验证</h3>
+                <p>软件在环（SIL）和处理器在环（PIL）是验证生成代码的重要手段，确保代码功能与模型一致。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>验证方式</th>
+                            <th>原理</th>
+                            <th>用途</th>
+                        </tr>
+                        <tr>
+                            <td>Normal Simulation</td>
+                            <td>Simulink 标准仿真</td>
+                            <td>模型功能验证</td>
+                        </tr>
+                        <tr>
+                            <td>SIL Simulation</td>
+                            <td>生成代码在主机上编译运行</td>
+                            <td>验证代码功能正确性</td>
+                        </tr>
+                        <tr>
+                            <td>PIL Simulation</td>
+                            <td>生成代码在目标处理器上运行</td>
+                            <td>验证目标硬件兼容性</td>
+                        </tr>
+                        <tr>
+                            <td>External Mode</td>
+                            <td>代码在硬件上运行，Simulink 调参</td>
+                            <td>实时调参和监控</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="code-block">
+<pre><span class="comment">% SIL 仿真配置</span>
+set_param(model, <span class="string">'SimulationMode'</span>, <span class="string">'software-in-the-loop (SIL)'</span>);
+sim(model);  <span class="comment">% 自动编译并运行 SIL 仿真</span>
+
+<span class="comment">% PIL 仿真配置（需要硬件支持包）</span>
+set_param(model, <span class="string">'SimulationMode'</span>, <span class="string">'processor-in-the-loop (PIL)'</span>);
+set_param(model, <span class="string">'PILBlockSettings'</span>, <span class="string">'stm32'</span>);
+sim(model);
+
+<span class="comment">% 使用 Simulation Data Inspector 比较结果</span>
+Simulink.sdi.compareRuns(<span class="number">1</span>, <span class="number">2</span>);  <span class="comment">% 比较 Normal 和 SIL 结果</span>
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>10.6 AUTOSAR 代码生成</h3>
+                <p>在汽车电子领域，Simulink 支持 AUTOSAR 标准的代码生成，满足车规级软件开发要求。</p>
+
+                <div class="highlight-box">
+                    <h4>AUTOSAR 支持</h4>
+                    <p>• <b>AUTOSAR Blockset</b>：AUTOSAR 建模工具<br>
+                    • <b>Runnable 设计</b>：符合 AUTOSAR 软件组件规范<br>
+                    • <b>ARXML 导入/导出</b>：与 AUTOSAR 工具链交互<br>
+                    • <b>Classic Platform</b>：传统 AUTOSAR（OSEK/VDX）<br>
+                    • <b>Adaptive Platform</b>：自适应 AUTOSAR（POSIX）<br>
+                    • <b>MISRA C</b>：符合 MISRA C:2012 编码规范</p>
+                </div>
+
+                <div class="code-block">
+<pre><span class="comment">% AUTOSAR 配置示例</span>
+<span class="comment">% 1. 导入 ARXML 文件</span>
+ar = arxml.importer(<span class="string">'MyComponent.arxml'</span>);
+
+<span class="comment">% 2. 创建 Simulink 组件模型</span>
+ar.createComponentAsModel(<span class="string">'/Package/Component'</span>);
+
+<span class="comment">% 3. 设计 Runnable</span>
+<span class="comment">% 在模型中使用 AUTOSAR Blockset 的专用模块</span>
+
+<span class="comment">% 4. 配置代码生成</span>
+set_param(model, <span class="string">'SystemTargetFile'</span>, <span class="string">'autosar.tlc'</span>);
+
+<span class="comment">% 5. 生成代码和 ARXML</span>
+slbuild(model);
+</pre>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>10.7 综合实例：从模型到嵌入式部署</h3>
+                <p>通过一个完整的实例，展示从 Simulink 模型到嵌入式代码生成的完整流程。</p>
+
+                <div class="highlight-box">
+                    <h4>📋 完整流程</h4>
+                    <p><b>步骤1：模型设计与验证</b><br>
+                    &nbsp;&nbsp;• 搭建控制算法模型<br>
+                    &nbsp;&nbsp;• 进行 MIL（模型在环）仿真验证<br>
+                    &nbsp;&nbsp;• 优化模型结构，确保代码生成友好<br><br>
+                    <b>步骤2：代码生成配置</b><br>
+                    &nbsp;&nbsp;• 配置 Solver 为 Fixed-step<br>
+                    &nbsp;&nbsp;• 选择 System target file（ert.tlc）<br>
+                    &nbsp;&nbsp;• 配置 Hardware Implementation<br>
+                    &nbsp;&nbsp;• 设置代码优化选项<br><br>
+                    <b>步骤3：定点化（如需要）</b><br>
+                    &nbsp;&nbsp;• 使用 Fixed-Point Tool 进行数据类型转换<br>
+                    &nbsp;&nbsp;• 验证定点模型精度<br><br>
+                    <b>步骤4：代码生成</b><br>
+                    &nbsp;&nbsp;• 执行 slbuild 生成代码<br>
+                    &nbsp;&nbsp;• 查看代码生成报告<br>
+                    &nbsp;&nbsp;• 检查代码风格和注释<br><br>
+                    <b>步骤5：SIL/PIL 验证</b><br>
+                    &nbsp;&nbsp;• 运行 SIL 仿真验证代码功能<br>
+                    &nbsp;&nbsp;• 运行 PIL 验证目标硬件<br>
+                    &nbsp;&nbsp;• 使用 SDI 比较仿真结果<br><br>
+                    <b>步骤6：集成与部署</b><br>
+                    &nbsp;&nbsp;• 将生成代码集成到嵌入式工程<br>
+                    &nbsp;&nbsp;• 配置调度器（如需要）<br>
+                    &nbsp;&nbsp;• 编译下载到目标硬件<br>
+                    &nbsp;&nbsp;• 进行 HIL 测试</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>10.8 课程总结与进阶方向</h3>
+                <p>通过10节课的学习，您已经掌握了 Simulink 从基础到进阶的核心知识。以下是进一步学习的建议方向。</p>
+
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>进阶方向</th>
+                            <th>相关工具/技术</th>
+                            <th>应用场景</th>
+                        </tr>
+                        <tr>
+                            <td>物理建模</td>
+                            <td>Simscape（机械、电气、液压、热）</td>
+                            <td>多域联合仿真</td>
+                        </tr>
+                        <tr>
+                            <td>自动代码生成</td>
+                            <td>Embedded Coder, AUTOSAR Blockset</td>
+                            <td>汽车电子、航空航天</td>
+                        </tr>
+                        <tr>
+                            <td>硬件支持</td>
+                            <td>Simulink Support Packages</td>
+                            <td>Arduino, Raspberry Pi, STM32</td>
+                        </tr>
+                        <tr>
+                            <td>测试验证</td>
+                            <td>Simulink Test, Simulink Design Verifier</td>
+                            <td>功能安全 (ISO 26262)</td>
+                        </tr>
+                        <tr>
+                            <td>性能优化</td>
+                            <td>Simulink Performance Advisor</td>
+                            <td>大规模模型加速</td>
+                        </tr>
+                        <tr>
+                            <td>深度学习</td>
+                            <td>Deep Learning Toolbox</td>
+                            <td>AI 算法部署</td>
+                        </tr>
+                        <tr>
+                            <td>实时仿真</td>
+                            <td>Simulink Real-Time, Speedgoat</td>
+                            <td>HIL 测试</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="practice-box">
+                <h4>📝 课堂练习</h4>
+                <p>1. 将一个 PID 控制器模型配置为 Fixed-step，使用 ert.tlc 生成 C 代码，查看生成的代码结构<br>
+                2. 对模型进行定点化，比较定点代码和浮点代码的大小差异<br>
+                3. 运行 SIL 仿真，使用 Simulation Data Inspector 比较 Normal 和 SIL 的结果差异<br>
+                4. 尝试将生成代码编译为可执行文件，在命令行运行验证</p>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>Simulink 基础到进阶 · 完整课件</p>
+            <p>本课件涵盖 Simulink 从入门到进阶的核心知识体系，建议配合 MATLAB/Simulink 软件实际操作学习</p>
+            <p style="margin-top: 20px; color: rgba(255,255,255,0.3);">© 2026 · 课程课件</p>
+        </div>
+
+        <a href="#top" class="nav-top">↑ 返回顶部</a>
+    </div>
+
+    <script>
+        // 进度条
+        window.onscroll = function() {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var scrolled = (winScroll / height) * 100;
+            document.getElementById("progressBar").style.width = scrolled + "%";
+        };
+    </script>
+</body>
+</html>
