@@ -1,0 +1,2253 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>论文写作中两方演化博弈方法详解</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'sage': {
+                            50: '#f6f7f6',
+                            100: '#e3e6e3',
+                            200: '#c7cdc7',
+                            300: '#a3aea3',
+                            400: '#7a867a',
+                            500: '#5d6b5d',
+                            600: '#4a554a',
+                            700: '#3d453d',
+                            800: '#333933',
+                            900: '#2b2f2b',
+                        },
+                        'slate-warm': {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toc-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-right: 1px solid #e2e8f0;
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 2rem 1.5rem;
+            box-shadow: 4px 0 12px rgba(0,0,0,0.08);
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+        
+        .toc-link {
+            transition: all 0.3s ease;
+            border-left: 2px solid transparent;
+            padding-left: 0.75rem;
+        }
+        
+        .toc-link:hover,
+        .toc-link.active {
+            border-left-color: #5d6b5d;
+            background-color: rgba(93, 107, 93, 0.1);
+            transform: translateX(4px);
+        }
+        
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .citation-link {
+            color: #5d6b5d;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px dotted #5d6b5d;
+            transition: all 0.2s ease;
+        }
+        
+        .citation-link:hover {
+            background-color: rgba(93, 107, 93, 0.1);
+            border-bottom-style: solid;
+        }
+        
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, #cbd5e1 50%, transparent 100%);
+            margin: 4rem 0;
+        }
+        
+        /* Mermaid diagram styling */
+        .mermaid-container {
+            display: flex;
+            justify-content: center;
+            min-height: 300px;
+            max-height: 800px;
+            background: #ffffff;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mermaid-container .mermaid {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            cursor: grab;
+            transition: transform 0.3s ease;
+            transform-origin: center center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .mermaid-container .mermaid svg {
+            max-width: 100%;
+            height: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .mermaid-container .mermaid:active {
+            cursor: grabbing;
+        }
+
+        .mermaid-container.zoomed .mermaid {
+            height: 100%;
+            width: 100%;
+            cursor: grab;
+        }
+
+        .mermaid-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .mermaid-control-btn {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #374151;
+            font-size: 14px;
+            min-width: 36px;
+            height: 36px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mermaid-control-btn:hover {
+            background: #f8fafc;
+            border-color: #3b82f6;
+            color: #3b82f6;
+            transform: translateY(-1px);
+        }
+
+        .mermaid-control-btn:active {
+            transform: scale(0.95);
+        }
+
+        @media (max-width: 1024px) {
+            .mermaid-control-btn:not(.reset-zoom) {
+                display: none;
+            }
+            .mermaid-controls {
+                top: auto;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+  <base target="_blank">
+</head>
+
+  <body class="bg-slate-warm-50 text-slate-warm-900 font-sans overflow-x-hidden">
+    <!-- Fixed Table of Contents -->
+    <nav class="toc-fixed">
+      <div class="mb-8">
+        <h3 class="font-serif text-lg font-semibold text-sage-700 mb-4">目录导航</h3>
+        <div class="space-y-1 text-sm">
+          <a href="#introduction" class="toc-link block py-2 text-slate-warm-600 hover:text-sage-700 rounded">引言</a>
+          <a href="#theoretical-origins" class="toc-link block py-2 text-slate-warm-600 hover:text-sage-700 rounded">理论起源与发展</a>
+          <a href="#core-principles" class="toc-link block py-2 text-slate-warm-600 hover:text-sage-700 rounded">核心原理</a>
+          <a href="#model-construction" class="toc-link block py-2 text-slate-warm-600 hover:text-sage-700 rounded">模型构建步骤</a>
+          <a href="#result-interpretation" class="toc-link block py-2 text-slate-warm-600 hover:text-sage-700 rounded">结果解读与学术含义</a>
+          <a href="#policy-implications" class="toc-link block py-2 text-slate-warm-600 hover:text-sage-700 rounded">政策启示与应用</a>
+          <a href="#conclusion" class="toc-link block py-2 text-slate-warm-600 hover:text-sage-700 rounded">结论与展望</a>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-8 border-t border-slate-warm-200">
+        <p class="text-xs text-slate-warm-500 leading-relaxed">
+          基于演化博弈论的两方互动模型，为学术质量治理提供理论框架
+        </p>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Hero Section -->
+      <section class="relative bg-gradient-to-br from-slate-warm-100 to-slate-warm-200 py-16 px-8">
+        <div class="max-w-7xl mx-auto">
+          <div class="hero-grid">
+            <!-- Left: Title and Summary -->
+            <div class="space-y-8">
+              <div class="space-y-4">
+                <h1 class="font-serif text-4xl lg:text-5xl font-semibold text-slate-warm-900 leading-tight">
+                  <em class="text-sage-600">论文写作中</em>
+                  <br/>
+                  两方演化博弈方法详解
+                </h1>
+                <p class="text-lg text-slate-warm-700 leading-relaxed max-w-2xl">
+                  从理论起源到实践应用：探索学术质量管控的策略互动机制
+                </p>
+              </div>
+
+              <!-- Key Highlights Grid -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                <div class="bg-white/60 backdrop-blur-sm rounded-lg p-4 border border-sage-200">
+                  <div class="flex items-center space-x-3">
+                    <i class="fas fa-dna text-sage-600"></i>
+                    <div>
+                      <h3 class="font-semibold text-slate-warm-800">理论起源</h3>
+                      <p class="text-sm text-slate-warm-600">1973年Maynard Smith与Price开创性工作</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white/60 backdrop-blur-sm rounded-lg p-4 border border-sage-200">
+                  <div class="flex items-center space-x-3">
+                    <i class="fas fa-balance-scale text-sage-600"></i>
+                    <div>
+                      <h3 class="font-semibold text-slate-warm-800">核心方法</h3>
+                      <p class="text-sm text-slate-warm-600">复制动态方程与ESS稳定性分析</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white/60 backdrop-blur-sm rounded-lg p-4 border border-sage-200">
+                  <div class="flex items-center space-x-3">
+                    <i class="fas fa-users text-sage-600"></i>
+                    <div>
+                      <h3 class="font-semibold text-slate-warm-800">参与方界定</h3>
+                      <p class="text-sm text-slate-warm-600">作者群体与编辑/审稿人群体</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white/60 backdrop-blur-sm rounded-lg p-4 border border-sage-200">
+                  <div class="flex items-center space-x-3">
+                    <i class="fas fa-chart-line text-sage-600"></i>
+                    <div>
+                      <h3 class="font-semibold text-slate-warm-800">关键发现</h3>
+                      <p class="text-sm text-slate-warm-600">编辑信念强度存在临界阈值</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Visual Element -->
+            <div class="relative">
+              <img src="https://kimi-web-img.moonshot.cn/img/www.aas.net.cn/f5dcbe48ea78bed9abe54679d942731e0fd5516a.jpg" alt="博弈论抽象概念图" class="w-full h-64 md:h-80 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" query="博弈论 抽象" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+              <div class="absolute inset-0 bg-gradient-to-t from-sage-900/20 to-transparent rounded-xl"></div>
+              <div class="absolute bottom-4 left-4 right-4">
+                <p class="text-white/90 text-sm font-medium bg-black/40 backdrop-blur-sm px-3 py-1 rounded-md">
+                  演化博弈论：从生物竞争到学术质量治理的理论迁移
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Introduction -->
+      <section id="introduction" class="py-16 px-8 bg-white">
+        <div class="max-w-4xl mx-auto">
+          <h2 class="font-serif text-3xl font-semibold text-slate-warm-900 mb-8">引言</h2>
+
+          <div class="prose prose-lg max-w-none">
+            <p class="text-lg leading-relaxed text-slate-warm-700 mb-6">
+              两方演化博弈作为论文写作中分析有限理性主体策略互动的核心方法，起源于1973年Maynard Smith与Price的生物学研究，经Taylor与Jonker（1978）引入复制动态方程后形成完整理论框架。该方法通过构建两个异质性群体（如作者与编辑）的收益矩阵，推导复制动态方程组，求解均衡点并进行稳定性分析，最终揭示系统长期演化趋势。
+            </p>
+
+            <div class="bg-sage-50 border-l-4 border-sage-500 p-6 my-8">
+              <h3 class="font-semibold text-sage-800 mb-3">核心方法论价值</h3>
+              <p class="text-slate-warm-700">
+                关键步骤包括：参与方界定、策略空间设定、收益矩阵参数化、复制动态方程推导、均衡求解与稳定性判定、数值模拟与可视化。核心发现是编辑信念强度等关键参数存在临界阈值，决定系统收敛于理想协同均衡或退化恶性循环均衡，为学术质量治理提供精准的政策切入点。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Theoretical Origins -->
+      <section id="theoretical-origins" class="py-16 px-8 bg-slate-warm-50">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="font-serif text-3xl font-semibold text-slate-warm-900 mb-12">理论起源与发展脉络</h2>
+
+          <!-- Biological Origins -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">生物学起源</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+              <div class="space-y-6">
+                <h4 class="font-semibold text-xl text-slate-warm-800">Maynard Smith与Price的开创性贡献（1973年）</h4>
+                <p class="text-slate-warm-700 leading-relaxed">
+                  演化博弈论（EGT）的正式诞生可追溯至<strong>1973年</strong>，英国进化生物学家<strong>John Maynard Smith</strong>与数学家<strong>George R. Price</strong>在《自然》（Nature）杂志发表了里程碑式论文<a href="https://www.oxfordbibliographies.com/abstract/document/obo-9780199830060/obo-9780199830060-0228.xml" class="citation-link">&#34;The logic of animal conflict&#34;</a>。这一开创性工作的核心动机在于解释动物种群中竞争行为的演化规律。
+                </p>
+                <p class="text-slate-warm-700 leading-relaxed">
+                  Maynard Smith和Price的核心洞见在于：<strong>传统博弈论中&#34;完全理性&#34;的参与者假设在生物系统中并不适用</strong>；相反，生物个体的行为策略由遗传机制预先编程，其传播与消亡遵循自然选择法则。
+                </p>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h5 class="font-semibold text-sage-700 mb-4">关键学者背景</h5>
+                <div class="space-y-4">
+                  <div class="border-l-3 border-sage-300 pl-4">
+                    <h6 class="font-medium text-slate-warm-800">John Maynard Smith</h6>
+                    <p class="text-sm text-slate-warm-600">剑桥大学工程系出身，后转向果蝇遗传学研究，在J.B.S. Haldane指导下完成学术训练</p>
+                  </div>
+                  <div class="border-l-3 border-sage-300 pl-4">
+                    <h6 class="font-medium text-slate-warm-800">George R. Price</h6>
+                    <p class="text-sm text-slate-warm-600">芝加哥大学化学博士，曾参与曼哈顿计划，后转向进化生物学研究</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hawk-Dove Game -->
+            <div class="bg-white rounded-lg p-8 shadow-sm mb-8">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">鹰鸽博弈模型与演化稳定策略（ESS）概念</h4>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                  <p class="text-slate-warm-700 leading-relaxed mb-4">
+                    作为阐释ESS概念的标志性模型，<strong>鹰鸽博弈（Hawk-Dove Game）</strong>的设计精巧地捕捉了动物竞争中&#34;攻击&#34;与&#34;退让&#34;两种基本策略的权衡关系。
+                  </p>
+                  <p class="text-slate-warm-700 leading-relaxed">
+                    当<strong>受伤成本c大于资源价值v</strong>时，系统不存在纯策略ESS，而是演化至混合策略均衡：以概率<strong>p* = v/c</strong>选择鹰派策略。
+                  </p>
+                </div>
+
+                <div class="bg-slate-warm-50 rounded-lg p-4">
+                  <h5 class="font-medium text-sage-700 mb-3">收益矩阵结构</h5>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                      <thead>
+                        <tr class="border-b border-slate-warm-200">
+                          <th class="text-left py-2">策略组合</th>
+                          <th class="text-center py-2">玩家1收益</th>
+                          <th class="text-center py-2">玩家2收益</th>
+                        </tr>
+                      </thead>
+                      <tbody class="text-slate-warm-700">
+                        <tr class="border-b border-slate-warm-100">
+                          <td class="py-2">(Hawk, Hawk)</td>
+                          <td class="text-center">(v-c)/2</td>
+                          <td class="text-center">(v-c)/2</td>
+                        </tr>
+                        <tr class="border-b border-slate-warm-100">
+                          <td class="py-2">(Hawk, Dove)</td>
+                          <td class="text-center">v</td>
+                          <td class="text-center">0</td>
+                        </tr>
+                        <tr class="border-b border-slate-warm-100">
+                          <td class="py-2">(Dove, Hawk)</td>
+                          <td class="text-center">0</td>
+                          <td class="text-center">v</td>
+                        </tr>
+                        <tr>
+                          <td class="py-2">(Dove, Dove)</td>
+                          <td class="text-center">v/2</td>
+                          <td class="text-center">v/2</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theoretical Framework -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">理论框架的完善</h3>
+
+            <div class="space-y-8">
+              <div class="bg-white rounded-lg p-8 shadow-sm">
+                <h4 class="font-semibold text-xl text-slate-warm-800 mb-4">Taylor与Jonker引入复制动态方程（1978年）</h4>
+                <p class="text-slate-warm-700 leading-relaxed mb-4">
+                  如果说ESS概念回答了&#34;何种策略能够抵抗入侵&#34;的静态问题，那么<strong>Taylor和Jonker于1978年</strong>提出的<strong>复制动态方程（Replicator Dynamics）</strong>则系统回答了&#34;策略频率如何随时间演化&#34;的动态问题。
+                </p>
+                <div class="bg-sage-50 rounded-lg p-4">
+                  <h5 class="font-medium text-sage-700 mb-2">连续时间复制动态方程标准形式</h5>
+                  <div class="text-center font-mono text-slate-warm-800 bg-white p-3 rounded border">
+                    ẋ<sub>i</sub>(t) = x<sub>i</sub>(t)[f<sub>i</sub>(x⃗) - f̄(x⃗)]
+                  </div>
+                  <p class="text-sm text-slate-warm-600 mt-2">
+                    其中x<sub>i</sub>(t)为t时刻采用策略s<sub>i</sub>的种群频率，f<sub>i</sub>(x⃗)为策略s<sub>i</sub>的适应度函数
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg p-6 shadow-sm">
+                  <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                    <i class="fas fa-brain text-sage-600 mr-2"></i>
+                    有限理性假设
+                  </h4>
+                  <p class="text-slate-warm-700 text-sm leading-relaxed mb-3">
+                    演化博弈论采用<strong>有限理性（bounded rationality）</strong>假设：参与者不具备全局优化能力，其策略选择依赖于简单的学习规则、模仿行为或遗传继承。
+                  </p>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 不具备全局信息，仅能基于局部观察决策</li>
+                    <li>• 计算能力有限，无法进行复杂的均衡推理</li>
+                    <li>• 可能犯错，策略选择存在随机扰动</li>
+                    <li>• 通过试错、模仿和学习逐步调整行为</li>
+                  </ul>
+                </div>
+
+                <div class="bg-white rounded-lg p-6 shadow-sm">
+                  <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                    <i class="fas fa-sync-alt text-sage-600 mr-2"></i>
+                    动态均衡思想
+                  </h4>
+                  <p class="text-slate-warm-700 text-sm leading-relaxed mb-3">
+                    演化博弈论将均衡分析嵌入时间维度：<strong>均衡不再是预先计算的产物，而是历史演化的结果</strong>。
+                  </p>
+                  <div class="bg-slate-warm-50 rounded p-3">
+                    <p class="text-xs text-slate-warm-600">
+                      均衡的稳定性取决于动态系统对扰动的响应特征，要求满足<strong>局部渐近稳定性</strong>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Academic Publishing Application -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">向学术出版领域的拓展应用</h3>
+
+            <div class="bg-white rounded-lg p-8 shadow-sm mb-8">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">作者-编辑互动模型的典型化与范式确立</h4>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-sage-50 rounded-lg p-4">
+                  <h5 class="font-medium text-sage-700 mb-3">
+                    <i class="fas fa-star text-sage-600 mr-2"></i>
+                    理想状态
+                  </h5>
+                  <p class="text-sm text-slate-warm-700 mb-2"><strong>编辑信念强度：</strong>足够强</p>
+                  <p class="text-sm text-slate-warm-700 mb-2"><strong>系统演化结果：</strong>收敛于(高质量, 严格)协同均衡</p>
+                  <p class="text-xs text-slate-warm-600">学术传播可靠运行，最高地位授予正确且有用的研究</p>
+                </div>
+
+                <div class="bg-yellow-50 rounded-lg p-4">
+                  <h5 class="font-medium text-yellow-700 mb-3">
+                    <i class="fas fa-exclamation-triangle text-yellow-600 mr-2"></i>
+                    中间状态
+                  </h5>
+                  <p class="text-sm text-slate-warm-700 mb-2"><strong>编辑信念强度：</strong>中等</p>
+                  <p class="text-sm text-slate-warm-700 mb-2"><strong>系统演化结果：</strong>质量鸿沟持续扩大</p>
+                  <p class="text-xs text-slate-warm-600">高质量稿件需求与提交材料质量之间的差距威胁科学传播</p>
+                </div>
+
+                <div class="bg-red-50 rounded-lg p-4">
+                  <h5 class="font-medium text-red-700 mb-3">
+                    <i class="fas fa-times-circle text-red-600 mr-2"></i>
+                    崩溃状态
+                  </h5>
+                  <p class="text-sm text-slate-warm-700 mb-2"><strong>编辑信念强度：</strong>过弱</p>
+                  <p class="text-sm text-slate-warm-700 mb-2"><strong>系统演化结果：</strong>收敛于(低质量, 宽松)恶性循环均衡</p>
+                  <p class="text-xs text-slate-warm-600">科学传播系统崩溃到应被放弃的程度</p>
+                </div>
+              </div>
+
+              <p class="text-slate-warm-700 leading-relaxed">
+                <a href="https://ideas.repec.org/a/eee/apmaco/v273y2016icp645-655.html" class="citation-link">Rodríguez-Sánchez、García和Fdez-Valdivia于2016年</a>发表的研究通过系统的模型构建和案例分析，逐步确立了<strong>作者-编辑两方演化博弈作为学术出版研究的标准分析范式</strong>。该模型的核心设定包括质量信念参数化、动态演化机制以及多情景比较分析。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Core Principles -->
+      <section id="core-principles" class="py-16 px-8 bg-white">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="font-serif text-3xl font-semibold text-slate-warm-900 mb-12">核心原理</h2>
+
+          <!-- Basic Concepts -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">基本概念体系</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+              <div class="bg-slate-warm-50 rounded-lg p-6">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-users text-sage-600 mr-2"></i>
+                  参与方界定
+                </h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-3">
+                  两个异质性群体：作者群体与编辑/审稿人群体
+                </p>
+                <ul class="text-xs text-slate-warm-600 space-y-1">
+                  <li>• 作者群体：规模庞大且分散，目标为发表概率最大化</li>
+                  <li>• 编辑群体：规模相对集中，目标为期刊质量维护</li>
+                  <li>• 收益矩阵的非对称结构反映群体异质性</li>
+                </ul>
+              </div>
+
+              <div class="bg-slate-warm-50 rounded-lg p-6">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-chess text-sage-600 mr-2"></i>
+                  策略空间设定
+                </h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-3">
+                  各方可选的离散策略集合
+                </p>
+                <div class="space-y-2 text-xs">
+                  <div class="bg-white rounded p-2">
+                    <strong class="text-slate-warm-800">作者策略：</strong>
+                    <span class="text-slate-warm-600">高质量投稿(H) vs. 低质量投稿(L)</span>
+                  </div>
+                  <div class="bg-white rounded p-2">
+                    <strong class="text-slate-warm-800">编辑策略：</strong>
+                    <span class="text-slate-warm-600">严格把关(S) vs. 宽松接受(R)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-slate-warm-50 rounded-lg p-6">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-table text-sage-600 mr-2"></i>
+                  收益矩阵构建
+                </h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-3">
+                  策略组合下的双方收益量化
+                </p>
+                <div class="bg-white rounded p-2 text-xs">
+                  <div class="grid grid-cols-2 gap-1">
+                    <div class="text-slate-warm-600">R<sub>A</sub>: 发表基础收益</div>
+                    <div class="text-slate-warm-600">C<sub>H</sub>: 高质量投入成本</div>
+                    <div class="text-slate-warm-600">R<sub>E</sub>: 编辑基础收益</div>
+                    <div class="text-slate-warm-600">V<sub>H</sub>: 高质量发表价值</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Replicator Dynamics -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">复制动态机制</h3>
+
+            <div class="bg-slate-warm-50 rounded-lg p-8 mb-8">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">连续时间复制动态方程的标准形式</h4>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                  <p class="text-slate-warm-700 leading-relaxed mb-4">
+                    对于两方非对称博弈，复制动态方程扩展为<strong>耦合的二维系统</strong>，分别描述两个群体策略频率的协同演化。
+                  </p>
+                  <div class="bg-white rounded-lg p-4 border border-sage-200 mb-4">
+                    <h5 class="font-medium text-sage-700 mb-2">作者群体动态</h5>
+                    <div class="text-center font-mono text-sm text-slate-warm-800 bg-sage-50 p-2 rounded">
+                      dx/dt = x(1-x)[U<sub>A</sub>(H,y) - U<sub>A</sub>(L,y)]
+                    </div>
+                  </div>
+                  <div class="bg-white rounded-lg p-4 border border-sage-200">
+                    <h5 class="font-medium text-sage-700 mb-2">编辑群体动态</h5>
+                    <div class="text-center font-mono text-sm text-slate-warm-800 bg-sage-50 p-2 rounded">
+                      dy/dt = y(1-y)[U<sub>E</sub>(S,x) - U<sub>E</sub>(R,x)]
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  <div class="bg-white rounded-lg p-4">
+                    <h5 class="font-medium text-sage-700 mb-2">社会学习视角</h5>
+                    <p class="text-sm text-slate-warm-700 leading-relaxed">
+                      个体通过观察他人的行为和结果来更新自身策略，常见的学习规则包括模仿最优者、比例模仿、强化学习和最优反应动态。
+                    </p>
+                  </div>
+                  <div class="bg-white rounded-lg p-4">
+                    <h5 class="font-medium text-sage-700 mb-2">频率依赖效应</h5>
+                    <p class="text-sm text-slate-warm-700 leading-relaxed">
+                      x(1-x)和y(1-y)项体现了频率依赖效应：当某策略频率接近0或1时，变化率自动趋于零。
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Two-Population Game Structure -->
+            <div class="bg-white rounded-lg p-8 shadow-sm">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">两方博弈的特殊结构</h4>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                  <h5 class="font-medium text-sage-700 mb-4">双群体非对称博弈特征</h5>
+                  <ul class="space-y-2 text-sm text-slate-warm-700">
+                    <li class="flex items-start">
+                      <i class="fas fa-check-circle text-sage-600 mr-2 mt-1 text-xs"></i>
+                      <span><strong>策略空间独立性：</strong>两个群体各自拥有独立的策略集合</span>
+                    </li>
+                    <li class="flex items-start">
+                      <i class="fas fa-check-circle text-sage-600 mr-2 mt-1 text-xs"></i>
+                      <span><strong>收益函数交叉依赖性：</strong>每个群体的收益取决于双方策略选择</span>
+                    </li>
+                    <li class="flex items-start">
+                      <i class="fas fa-check-circle text-sage-600 mr-2 mt-1 text-xs"></i>
+                      <span><strong>动态方程联立性：</strong>两个群体的策略频率变化相互影响</span>
+                    </li>
+                    <li class="flex items-start">
+                      <i class="fas fa-check-circle text-sage-600 mr-2 mt-1 text-xs"></i>
+                      <span><strong>均衡概念扩展性：</strong>ESS从单一策略扩展为策略组合</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h5 class="font-medium text-sage-700 mb-4">策略频率的耦合演化</h5>
+                  <div class="space-y-3">
+                    <div class="bg-sage-50 rounded-lg p-3">
+                      <h6 class="font-medium text-sage-800 text-sm mb-1">正反馈循环</h6>
+                      <p class="text-xs text-slate-warm-600">高质量投稿 → 编辑严格审稿收益上升 → 作者高质量投稿优势增强</p>
+                    </div>
+                    <div class="bg-red-50 rounded-lg p-3">
+                      <h6 class="font-medium text-red-800 text-sm mb-1">负反馈循环</h6>
+                      <p class="text-xs text-slate-warm-600">低质量投稿 → 编辑放松标准 → 作者降低质量投入</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ESS Theory -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">演化稳定策略（ESS）理论</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">ESS的数学定义</h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                  对于对称博弈，策略x*是ESS当且仅当满足以下两个条件之一：
+                </p>
+                <div class="space-y-3">
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-1">条件一（严格纳什均衡）</h5>
+                    <p class="text-xs text-slate-warm-600">对于所有y ≠ x*，有u(x*, x*) &gt; u(y, x*)</p>
+                  </div>
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-1">条件二（稳定性强化）</h5>
+                    <p class="text-xs text-slate-warm-600">若u(x*, x*) = u(y, x*)，则u(x*, y) &gt; u(y, y)</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">ESS与纳什均衡的关系</h4>
+                <div class="space-y-3 text-sm">
+                  <div class="flex justify-between items-center py-2 border-b border-slate-warm-100">
+                    <span class="text-slate-warm-700">包含关系</span>
+                    <span class="text-slate-warm-600">所有ESS都是纳什均衡的真子集</span>
+                  </div>
+                  <div class="flex justify-between items-center py-2 border-b border-slate-warm-100">
+                    <span class="text-slate-warm-700">精炼功能</span>
+                    <span class="text-slate-warm-600">筛选在扰动下无法维持的均衡</span>
+                  </div>
+                  <div class="flex justify-between items-center py-2 border-b border-slate-warm-100">
+                    <span class="text-slate-warm-700">扩展功能</span>
+                    <span class="text-slate-warm-600">适用于大群体随机配对互动</span>
+                  </div>
+                  <div class="flex justify-between items-center py-2">
+                    <span class="text-slate-warm-700">等价条件</span>
+                    <span class="text-slate-warm-600">ESS当且仅当渐近稳定</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-warm-50 rounded-lg p-8">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">对称博弈与非对称博弈中ESS的差异</h4>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="border-b-2 border-sage-300">
+                      <th class="text-left py-3 px-4 font-medium text-slate-warm-800">特征维度</th>
+                      <th class="text-center py-3 px-4 font-medium text-slate-warm-800">对称博弈</th>
+                      <th class="text-center py-3 px-4 font-medium text-slate-warm-800">非对称博弈（两方博弈）</th>
+                    </tr>
+                  </thead>
+                  <tbody class="text-slate-warm-700">
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4 font-medium">策略空间</td>
+                      <td class="py-3 px-4 text-center">双方相同</td>
+                      <td class="py-3 px-4 text-center">双方独立，可不同</td>
+                    </tr>
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4 font-medium">收益矩阵</td>
+                      <td class="py-3 px-4 text-center">单一矩阵</td>
+                      <td class="py-3 px-4 text-center">双矩阵，各自独立</td>
+                    </tr>
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4 font-medium">ESS形式</td>
+                      <td class="py-3 px-4 text-center">单一策略</td>
+                      <td class="py-3 px-4 text-center">策略组合(x*, y*)</td>
+                    </tr>
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4 font-medium">复制动态</td>
+                      <td class="py-3 px-4 text-center">一维方程</td>
+                      <td class="py-3 px-4 text-center">二维耦合方程组</td>
+                    </tr>
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4 font-medium">均衡分析</td>
+                      <td class="py-3 px-4 text-center">相对简单</td>
+                      <td class="py-3 px-4 text-center">更复杂，需考虑交叉稳定性</td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 px-4 font-medium">动态现象</td>
+                      <td class="py-3 px-4 text-center">收敛至不动点</td>
+                      <td class="py-3 px-4 text-center">可能出现极限环、混沌等</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p class="text-sm text-slate-warm-600 mt-4">
+                学术出版中的作者-编辑博弈是典型的<strong>非对称博弈</strong>：双方属于不同角色群体，具有不同的策略空间和收益函数，不能通过简单标签互换实现分析简化。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Model Construction -->
+      <section id="model-construction" class="py-16 px-8 bg-slate-warm-50">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="font-serif text-3xl font-semibold text-slate-warm-900 mb-12">模型构建的标准步骤</h2>
+
+          <!-- Problem Definition -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">问题界定与参与者识别</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-search text-sage-600 mr-2"></i>
+                  学术出版场景中的博弈主体确定
+                </h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                  在学术出版质量管控研究中，典型的博弈主体确定为<strong>作者群体</strong>与<strong>编辑/审稿人群体</strong>。这一确定过程需要审慎的理论考量：作者和编辑作为直接互动的两方，抓住了质量管控的核心环节。
+                </p>
+                <div class="bg-sage-50 rounded-lg p-3">
+                  <h5 class="font-medium text-sage-700 text-sm mb-2">主体界定要素</h5>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 分析的时间尺度（单次互动vs长期演化）</li>
+                    <li>• 边界条件（特定期刊vs整个学科领域）</li>
+                    <li>• 群体层面的分析合理性论证</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-user-edit text-sage-600 mr-2"></i>
+                  作者策略设定
+                </h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                  以概率<strong>p</strong>选择<strong>高质量投稿（H）</strong>，以概率<strong>1-p</strong>选择<strong>低质量投稿（L）</strong>。
+                </p>
+                <div class="space-y-3">
+                  <div class="border-l-3 border-sage-300 pl-3">
+                    <h6 class="font-medium text-slate-warm-800 text-sm">高质量策略内涵</h6>
+                    <p class="text-xs text-slate-warm-600">充分文献综述、严谨研究设计、可靠数据分析、精致论文写作</p>
+                  </div>
+                  <div class="border-l-3 border-red-300 pl-3">
+                    <h6 class="font-medium text-slate-warm-800 text-sm">低质量策略表现</h6>
+                    <p class="text-xs text-slate-warm-600">压缩研究周期、方法粗糙、数据可疑、写作仓促</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg p-8 shadow-sm">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">
+                <i class="fas fa-clipboard-check text-sage-600 mr-2"></i>
+                编辑/审稿人策略设定
+              </h4>
+              <p class="text-slate-warm-700 leading-relaxed mb-6">
+                以概率<strong>q</strong>选择<strong>严格把关（S）</strong>，以概率<strong>1-q</strong>选择<strong>宽松接受（R）</strong>。
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-sage-50 rounded-lg p-4">
+                  <h5 class="font-medium text-sage-700 mb-3">严格把关策略（S）</h5>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 认真执行初审筛选</li>
+                    <li>• 邀请合适的审稿专家</li>
+                    <li>• 仔细评估评审意见</li>
+                    <li>• 对问题稿件提出详细修改要求</li>
+                    <li>• 对学术不端行为严格排查</li>
+                  </ul>
+                </div>
+
+                <div class="bg-red-50 rounded-lg p-4">
+                  <h5 class="font-medium text-red-700 mb-3">宽松接受策略（R）</h5>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 简化审稿流程</li>
+                    <li>• 降低录用标准</li>
+                    <li>• 缩短审稿周期</li>
+                    <li>• 提高接受率</li>
+                    <li>• 可能出于增加发文量考虑</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parameterized Payoff Matrix -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">参数化收益矩阵构建</h3>
+
+            <div class="bg-white rounded-lg p-8 shadow-sm mb-8">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">典型收益矩阵结构</h4>
+
+              <div class="overflow-x-auto mb-6">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="border-b-2 border-sage-300">
+                      <th class="text-left py-3 px-4 font-medium text-slate-warm-800">策略组合</th>
+                      <th class="text-center py-3 px-4 font-medium text-slate-warm-800">作者收益</th>
+                      <th class="text-center py-3 px-4 font-medium text-slate-warm-800">编辑收益</th>
+                      <th class="text-center py-3 px-4 font-medium text-slate-warm-800">核心机制</th>
+                    </tr>
+                  </thead>
+                  <tbody class="text-slate-warm-700">
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4 font-medium">(H, S)</td>
+                      <td class="py-3 px-4 text-center">R<sub>A</sub> - C<sub>H</sub></td>
+                      <td class="py-3 px-4 text-center">R<sub>E</sub> - C<sub>S</sub> + V<sub>H</sub></td>
+                      <td class="py-3 px-4 text-center text-xs">双方高投入，质量匹配，理想状态</td>
+                    </tr>
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4 font-medium">(H, R)</td>
+                      <td class="py-3 px-4 text-center">R<sub>A</sub> - C<sub>H</sub></td>
+                      <td class="py-3 px-4 text-center">R<sub>E</sub> + V<sub>H</sub></td>
+                      <td class="py-3 px-4 text-center text-xs">作者&#34;占便宜&#34;，编辑部分获益</td>
+                    </tr>
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4 font-medium">(L, S)</td>
+                      <td class="py-3 px-4 text-center">-C<sub>L</sub></td>
+                      <td class="py-3 px-4 text-center">R<sub>E</sub> - C<sub>S</sub> - C<sub>R</sub></td>
+                      <td class="py-3 px-4 text-center text-xs">编辑成功拦截，作者沉没成本</td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 px-4 font-medium">(L, R)</td>
+                      <td class="py-3 px-4 text-center">R<sub>A</sub> - C<sub>L</sub></td>
+                      <td class="py-3 px-4 text-center">R<sub>E</sub> - C<sub>R</sub> - D</td>
+                      <td class="py-3 px-4 text-center text-xs">双方短期获益，长期系统退化</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div class="bg-sage-50 rounded p-3">
+                  <strong class="text-sage-700">R<sub>A</sub></strong>
+                  <p class="text-slate-warm-600">发表成功的基础收益（学术声誉、职称晋升等）</p>
+                </div>
+                <div class="bg-sage-50 rounded p-3">
+                  <strong class="text-sage-700">C<sub>H</sub>, C<sub>L</sub></strong>
+                  <p class="text-slate-warm-600">高质量和低质量投稿的投入成本（C<sub>H</sub> &gt; C<sub>L</sub>）</p>
+                </div>
+                <div class="bg-sage-50 rounded p-3">
+                  <strong class="text-sage-700">R<sub>E</sub></strong>
+                  <p class="text-slate-warm-600">编辑的基础运营收益</p>
+                </div>
+                <div class="bg-sage-50 rounded p-3">
+                  <strong class="text-sage-700">V<sub>H</sub></strong>
+                  <p class="text-slate-warm-600">发表高质量论文带来的期刊声誉增值</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">收益参数的现实依据</h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                  收益矩阵的参数化是模型与现实对接的关键环节，需要为每个参数提供明确的现实依据和可量化的经验基础。
+                </p>
+                <div class="space-y-2 text-xs">
+                  <div class="flex justify-between py-1 border-b border-slate-warm-100">
+                    <span class="text-slate-warm-700">作者成本参数</span>
+                    <span class="text-slate-warm-600">研究时间、数据费用、设备使用</span>
+                  </div>
+                  <div class="flex justify-between py-1 border-b border-slate-warm-100">
+                    <span class="text-slate-warm-700">作者收益参数</span>
+                    <span class="text-slate-warm-600">期刊影响力、引用率、学术奖励</span>
+                  </div>
+                  <div class="flex justify-between py-1 border-b border-slate-warm-100">
+                    <span class="text-slate-warm-700">编辑成本参数</span>
+                    <span class="text-slate-warm-600">专家费用、编辑时间、运营成本</span>
+                  </div>
+                  <div class="flex justify-between py-1">
+                    <span class="text-slate-warm-700">编辑收益参数</span>
+                    <span class="text-slate-warm-600">影响因子提升、学科排名</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">参数敏感性预留</h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                  识别对均衡性质具有决定性影响的<strong>关键阈值</strong>，即参数变化导致均衡类型质变的临界值。
+                </p>
+                <div class="space-y-3">
+                  <div class="bg-sage-50 rounded p-3">
+                    <h6 class="font-medium text-sage-700 text-sm mb-1">编辑信念强度β的临界值β*</h6>
+                    <p class="text-xs text-slate-warm-600">当β &gt; β*时系统收敛于高质量均衡</p>
+                  </div>
+                  <div class="bg-sage-50 rounded p-3">
+                    <h6 class="font-medium text-sage-700 text-sm mb-1">成本比率阈值</h6>
+                    <p class="text-xs text-slate-warm-600">C<sub>H</sub>/(R<sub>H</sub>−R<sub>L</sub>)决定作者投入意愿</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Replicator Dynamics Derivation -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">复制动态方程推导</h3>
+
+            <div class="space-y-8">
+              <div class="bg-white rounded-lg p-8 shadow-sm">
+                <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">作者群体策略频率变化方程的建立</h4>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div>
+                    <p class="text-slate-warm-700 leading-relaxed mb-4">
+                      设作者采用高质量策略的比例为<strong>x</strong>，则选择低质量策略的比例为<strong>1−x</strong>。给定编辑群体策略分布<strong>y</strong>（严格把关比例）。
+                    </p>
+                    <div class="space-y-4">
+                      <div class="bg-sage-50 rounded-lg p-4">
+                        <h5 class="font-medium text-sage-700 mb-2">高质量策略期望收益</h5>
+                        <div class="text-center font-mono text-sm text-slate-warm-800 bg-white p-2 rounded border">
+                          U<sub>A</sub>(H,y) = y·u<sub>A</sub>(H,S) + (1-y)·u<sub>A</sub>(H,R)
+                        </div>
+                      </div>
+                      <div class="bg-sage-50 rounded-lg p-4">
+                        <h5 class="font-medium text-sage-700 mb-2">低质量策略期望收益</h5>
+                        <div class="text-center font-mono text-sm text-slate-warm-800 bg-white p-2 rounded border">
+                          U<sub>A</sub>(L,y) = y·u<sub>A</sub>(L,S) + (1-y)·u<sub>A</sub>(L,R)
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="bg-slate-warm-50 rounded-lg p-4 mb-4">
+                      <h5 class="font-medium text-slate-warm-800 mb-2">复制动态方程推导</h5>
+                      <div class="space-y-2 text-sm">
+                        <div class="font-mono text-slate-warm-800 bg-white p-2 rounded">
+                          dx/dt = x[U<sub>A</sub>(H,y) - Ū<sub>A</sub>]
+                        </div>
+                        <div class="font-mono text-slate-warm-800 bg-white p-2 rounded">
+                          = x(1-x)[U<sub>A</sub>(H,y) - U<sub>A</sub>(L,y)]
+                        </div>
+                        <div class="font-mono text-slate-warm-800 bg-white p-2 rounded">
+                          = x(1-x)[α<sub>0</sub> + α<sub>1</sub>y]
+                        </div>
+                      </div>
+                    </div>
+                    <div class="text-xs text-slate-warm-600 space-y-1">
+                      <p>其中<strong>α<sub>0</sub></strong>为高质量策略的&#34;内在优势&#34;</p>
+                      <p><strong>α<sub>1</sub></strong>为编辑严格审稿的&#34;放大效应&#34;</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-8 shadow-sm">
+                <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">编辑群体策略频率变化方程的建立</h4>
+
+                <div class="mb-6">
+                  <p class="text-slate-warm-700 leading-relaxed mb-4">
+                    对称地，设编辑采用严格把关策略的比例为<strong>y</strong>，则选择宽松接受策略的比例为<strong>1−y</strong>。给定作者群体策略分布<strong>x</strong>（高质量投稿比例）。
+                  </p>
+                </div>
+
+                <div class="bg-slate-warm-50 rounded-lg p-6">
+                  <h5 class="font-medium text-slate-warm-800 mb-4">引入编辑信念参数β</h5>
+                  <div class="font-mono text-center text-slate-warm-800 bg-white p-3 rounded border mb-4">
+                    dy/dt = y(1-y)[β<sub>0</sub> + β<sub>1</sub>x + β·h(x)]
+                  </div>
+                  <p class="text-sm text-slate-warm-700 mb-3">
+                    其中h(x)为信念效应函数，反映编辑对稿件质量的主观预期对实际收益评估的影响。
+                  </p>
+                  <div class="bg-white rounded-lg p-4">
+                    <p class="text-xs text-slate-warm-600">
+                      <strong>关键创新：</strong>当β足够大时，即使x较低，编辑对质量的坚持也能维持S策略的相对优势；当β较小时，编辑容易在作者低质量投稿的压力下放弃严格标准。
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-sage-50 rounded-lg p-8">
+                <h4 class="font-semibold text-xl text-sage-800 mb-6">二维动态系统的联立与标准化</h4>
+                <p class="text-slate-warm-700 leading-relaxed mb-6">
+                  将两个复制动态方程联立，得到完整的二维动态系统：
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div class="space-y-4">
+                    <div class="bg-white rounded-lg p-4 text-center">
+                      <div class="font-mono text-slate-warm-800 mb-2">dx/dt = x(1-x) · F(y)</div>
+                      <div class="text-xs text-slate-warm-600">作者群体策略收益差函数</div>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 text-center">
+                      <div class="font-mono text-slate-warm-800 mb-2">dy/dt = y(1-y) · G(x,β)</div>
+                      <div class="text-xs text-slate-warm-600">编辑群体策略收益差函数</div>
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-lg p-4">
+                    <h5 class="font-medium text-sage-700 mb-3">标准化处理步骤</h5>
+                    <ol class="text-xs text-slate-warm-600 space-y-1 list-decimal list-inside">
+                      <li>参数无量纲化，减少自由参数数目</li>
+                      <li>识别零斜线，确定固定点位置</li>
+                      <li>固定点分类，区分边界和内部均衡</li>
+                      <li>稳定性预判，基于参数符号和经济直觉</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Equilibrium Analysis -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">均衡点求解与稳定性分析</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-border-all text-sage-600 mr-2"></i>
+                  边界均衡点
+                </h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                  对应于双方均采用纯策略的状态，即单位正方形的四个顶点。
+                </p>
+                <div class="space-y-2 text-xs">
+                  <div class="flex justify-between items-center py-1 border-b border-slate-warm-100">
+                    <span class="text-slate-warm-700">E₁ = (0,0)</span>
+                    <span class="text-red-600">低质量-宽松（可能稳定）</span>
+                  </div>
+                  <div class="flex justify-between items-center py-1 border-b border-slate-warm-100">
+                    <span class="text-slate-warm-700">E₂ = (0,1)</span>
+                    <span class="text-yellow-600">低质量-严格（通常不稳定）</span>
+                  </div>
+                  <div class="flex justify-between items-center py-1 border-b border-slate-warm-100">
+                    <span class="text-slate-warm-700">E₃ = (1,0)</span>
+                    <span class="text-yellow-600">高质量-宽松（通常不稳定）</span>
+                  </div>
+                  <div class="flex justify-between items-center py-1">
+                    <span class="text-slate-warm-700">E₄ = (1,1)</span>
+                    <span class="text-sage-600">高质量-严格（可能稳定）</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-dot-circle text-sage-600 mr-2"></i>
+                  内部均衡点
+                </h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                  混合策略均衡，满足0 &lt; x* &lt; 1, 0 &lt; y* &lt; 1。</p>
+                    <div class="bg-slate-warm-50 rounded-lg p-4 mb-3">
+                      <h5 class="font-medium text-slate-warm-800 text-sm mb-2">求解条件</h5>
+                      <div class="space-y-1 text-xs">
+                        <div class="font-mono">F(y*) = 0 ⇒ y* = -α<sub>0</sub>/α<sub>1</sub></div>
+                        <div class="font-mono">G(x*,β) = 0 ⇒ x* = x*(β)</div>
+                      </div>
+                    </div>
+                    <div class="text-xs text-slate-warm-600">
+                      <p>存在条件：<strong>0 &lt; y* &lt; 1</strong> 且 <strong>0 &lt; x* &lt; 1</strong></p>
+                          <p>典型稳定性：<strong>鞍点（不稳定）</strong></p>
+                    </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-8 shadow-sm">
+                <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">雅可比矩阵的构建与稳定性判定</h4>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div>
+                    <div class="bg-slate-warm-50 rounded-lg p-4 mb-4">
+                      <h5 class="font-medium text-slate-warm-800 mb-2">雅可比矩阵标准形式</h5>
+                      <div class="text-center font-mono text-sm text-slate-warm-800">
+                        J = [∂f/∂x ∂f/∂y]
+                        <br/>
+                             [∂g/∂x ∂g/∂y]
+                      </div>
+                    </div>
+                    <p class="text-sm text-slate-warm-700 leading-relaxed">
+                      通过<strong>行列式det(J)</strong>和<strong>迹tr(J)</strong>的符号判定均衡稳定性。
+                    </p>
+                  </div>
+
+                  <div>
+                    <div class="bg-sage-50 rounded-lg p-4">
+                      <h5 class="font-medium text-sage-700 mb-3">稳定性判定准则</h5>
+                      <div class="space-y-2 text-xs">
+                        <div class="flex items-center">
+                          <div class="w-3 h-3 bg-sage-500 rounded-full mr-2"></div>
+                          <span><strong>det(J) &gt; 0, tr(J) &lt; 0：</strong>渐近稳定（ESS）</span>
+                        </div>
+                        <div class="flex items-center">
+                          <div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
+                          <span><strong>det(J) &lt; 0：</strong>鞍点（不稳定）</span>
+                        </div>
+                        <div class="flex items-center">
+                          <div class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>
+                          <span><strong>det(J) &gt; 0, tr(J) &gt; 0：</strong>不稳定结点/焦点</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-slate-warm-50 rounded-lg p-8">
+                <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">均衡点的经济学/管理学含义阐释</h4>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div class="bg-white rounded-lg p-6 border-l-4 border-sage-500">
+                    <h5 class="font-semibold text-sage-700 mb-3">E₄ = (1,1)——高质量协同均衡</h5>
+                    <p class="text-sm text-slate-warm-700 leading-relaxed mb-3">
+                      该均衡的稳定性意味着学术质量保障体系具有<strong>自我维持能力</strong>——高质量投稿成为作者的占优策略，严格审稿成为编辑的占优策略。
+                    </p>
+                    <div class="text-xs text-slate-warm-600">
+                      <p><strong>政策含义：</strong>投资于编辑质量意识培养和制度保障，可能比单纯增加审稿资源更为有效</p>
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-lg p-6 border-l-4 border-red-500">
+                    <h5 class="font-semibold text-red-700 mb-3">E₁ = (0,0)——低质量陷阱均衡</h5>
+                    <p class="text-sm text-slate-warm-700 leading-relaxed mb-3">
+                      该均衡的稳定性揭示了<strong>&#34;劣币驱逐良币&#34;的恶性循环机制</strong>——宽松审稿降低低质量投稿的风险，低质量投稿泛滥削弱严格审稿的激励。
+                    </p>
+                    <div class="text-xs text-slate-warm-600">
+                      <p><strong>实践价值：</strong>预警学术质量危机、及时采取干预措施</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Numerical Simulation -->
+            <div class="mb-16">
+              <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">数值模拟与可视化</h3>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-lg p-6 shadow-sm">
+                  <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                    <i class="fas fa-chart-area text-sage-600 mr-2"></i>
+                    相位图绘制
+                  </h4>
+                  <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                    展示二维动态系统全局行为的有效工具，包括向量场、零斜线和演化轨迹。
+                  </p>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 向量场：指示状态空间中各区域的动态流向</li>
+                    <li>• 零斜线：dx/dt=0和dy/dt=0的曲线交点</li>
+                    <li>• 轨迹：代表性初始条件的演化路径</li>
+                    <li>• 固定点标注：不同类型均衡的符号区分</li>
+                  </ul>
+                </div>
+
+                <div class="bg-white rounded-lg p-6 shadow-sm">
+                  <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                    <i class="fas fa-random text-sage-600 mr-2"></i>
+                    初始条件敏感性测试
+                  </h4>
+                  <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                    评估系统长期行为对起点选择的依赖程度，理解路径依赖和锁定效应。
+                  </p>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 网格扫描法：绘制收敛域图</li>
+                    <li>• 蒙特卡洛法：统计收敛频率</li>
+                    <li>• 临界线识别：分隔不同吸引域</li>
+                    <li>• 参数敏感性：边界形状变化分析</li>
+                  </ul>
+                </div>
+
+                <div class="bg-white rounded-lg p-6 shadow-sm">
+                  <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                    <i class="fas fa-project-diagram text-sage-600 mr-2"></i>
+                    分岔分析
+                  </h4>
+                  <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                    追踪均衡点及其稳定性随关键参数变化的定性改变，揭示系统的结构敏感性。
+                  </p>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 选择分岔参数（如编辑信念强度β）</li>
+                    <li>• 计算分岔图，识别分岔点</li>
+                    <li>• 划分参数区域，对应不同行为</li>
+                    <li>• 相变行为分析，临界阈值确定</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-8 shadow-sm">
+                <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">分岔分析的典型结果</h4>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div>
+                    <p class="text-slate-warm-700 leading-relaxed mb-4">
+                      <a href="https://ideas.repec.org/a/eee/apmaco/v273y2016icp645-655.html" class="citation-link">Rodríguez-Sánchez等人的研究</a>揭示了典型的<strong>鞍结分岔结构</strong>：当β从低向高变化时，系统经历质变过程。
+                    </p>
+                    <div class="bg-sage-50 rounded-lg p-4">
+                      <h5 class="font-medium text-sage-700 mb-2">分岔过程三阶段</h5>
+                      <ol class="text-xs text-slate-warm-600 space-y-1 list-decimal list-inside">
+                        <li>E₁唯一稳定（低信念区域）</li>
+                        <li>E₁和E₄双稳定（经由鞍结分岔）</li>
+                        <li>E₄唯一稳定（高信念区域）</li>
+                      </ol>
+                    </div>
+                  </div>
+
+                  <div class="bg-slate-warm-50 rounded-lg p-4">
+                    <h5 class="font-medium text-slate-warm-800 mb-3">政策含义</h5>
+                    <div class="space-y-3 text-sm">
+                      <div class="border-l-3 border-sage-300 pl-3">
+                        <p class="text-slate-warm-700 font-medium">存在临界信念阈值β*</p>
+                        <p class="text-xs text-slate-warm-600">当实际β低于β*时，渐进式改革无效，需要突破性干预</p>
+                      </div>
+                      <div class="border-l-3 border-sage-300 pl-3">
+                        <p class="text-slate-warm-700 font-medium">当β高于β*时</p>
+                        <p class="text-xs text-slate-warm-600">系统具有自我维持能力，边际调整即可巩固成果</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Result Interpretation -->
+      <section id="result-interpretation" class="py-16 px-8 bg-white">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="font-serif text-3xl font-semibold text-slate-warm-900 mb-12">结果解读与学术含义</h2>
+
+          <!-- Equilibrium Typology -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">稳定均衡状态的类型学分析</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+              <div class="bg-sage-50 rounded-lg p-8 border-l-4 border-sage-500">
+                <h4 class="font-semibold text-xl text-sage-800 mb-6">
+                  <i class="fas fa-trophy text-sage-600 mr-2"></i>
+                  理想状态：高质量协同均衡
+                </h4>
+
+                <div class="mb-6">
+                  <img src="https://kimi-web-img.moonshot.cn/img/gjs.cass.cn/c00a53ec8e67941128a9d50e47a169077866ec65.jpg" alt="学术期刊编辑部工作场景" class="w-full h-48 object-cover rounded-lg shadow-sm" size="medium" aspect="wide" style="photo" query="学术期刊编辑部" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                </div>
+
+                <p class="text-slate-warm-700 leading-relaxed mb-4">
+                  <strong>E₄ = (1,1)均衡</strong>——双方均采取&#34;高&#34;策略——代表了学术出版系统的<strong>理想运行状态</strong>。在这一均衡下，作者群体普遍投入充分的研究准备和写作打磨，编辑群体坚持严格的学术标准，形成<strong>正向反馈的良性循环</strong>。
+                </p>
+
+                <div class="space-y-3 text-sm">
+                  <div class="bg-white rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 mb-1">稳定性条件</h5>
+                    <p class="text-slate-warm-600 text-xs">高质量策略的&#34;综合优势&#34;必须为正，严格审稿的&#34;综合收益&#34;必须为正</p>
+                  </div>
+                  <div class="bg-white rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 mb-1">维持措施</h5>
+                    <ul class="text-slate-warm-600 text-xs space-y-1">
+                      <li>• 提高高质量研究的声誉回报</li>
+                      <li>• 降低高质量准备的边际成本</li>
+                      <li>• 优化审稿流程以降低编辑成本</li>
+                      <li>• 强化编辑的质量信念</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-red-50 rounded-lg p-8 border-l-4 border-red-500">
+                <h4 class="font-semibold text-xl text-red-800 mb-6">
+                  <i class="fas fa-exclamation-triangle text-red-600 mr-2"></i>
+                  退化状态：低质量恶性循环均衡
+                </h4>
+
+                <div class="mb-6">
+                  <img src="https://kimi-web-img.moonshot.cn/img/www.cjstp.cn/d3a351faa3dd1f7b8ef29c1936c13d3ec82fa6a9.jpg" alt="掠夺性期刊概念图" class="w-full h-48 object-cover rounded-lg shadow-sm" size="medium" aspect="wide" query="掠夺性期刊" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                </div>
+
+                <p class="text-slate-warm-700 leading-relaxed mb-4">
+                  <strong>E₁ = (0,0)均衡</strong>——双方均采取&#34;低&#34;策略——代表了学术出版系统的<strong>退化状态</strong>。在这一均衡下，低质量投稿泛滥，编辑放弃质量把关，学术标准名存实亡。
+                </p>
+
+                <div class="space-y-3 text-sm">
+                  <div class="bg-white rounded-lg p-3">
+                    <h5 class="font-medium text-red-700 mb-1">恶性循环机制</h5>
+                    <p class="text-slate-warm-600 text-xs">宽松审稿降低低质量投稿风险，低质量投稿泛滥削弱严格审稿激励</p>
+                  </div>
+                  <div class="bg-white rounded-lg p-3">
+                    <h5 class="font-medium text-red-700 mb-1">现实表现</h5>
+                    <p class="text-slate-warm-600 text-xs">某些&#34;掠夺性期刊&#34;的泛滥可被视为这一均衡的极端表现——完全放弃质量把关，以快速发表换取作者付费</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-yellow-50 rounded-lg p-8 border-l-4 border-yellow-500">
+              <h4 class="font-semibold text-xl text-yellow-800 mb-6">
+                <i class="fas fa-balance-scale text-yellow-600 mr-2"></i>
+                内部鞍点——临界质量状态
+              </h4>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                  <p class="text-slate-warm-700 leading-relaxed mb-4">
+                    内部鞍点的经济学含义是系统处于<strong>不稳定平衡</strong>，微小扰动即可推向不同方向。x*和y*的数值含义是维持良性均衡所需的最小高质量比例和严格审稿比例。
+                  </p>
+                  <div class="bg-white rounded-lg p-4">
+                    <h5 class="font-medium text-yellow-700 mb-2">政策量化目标</h5>
+                    <p class="text-sm text-slate-warm-700">
+                      例如，若分析表明x* = 0.3，则意味着至少需要<strong>30%的作者坚持高质量投稿</strong>，才能防止系统滑向低质量陷阱。
+                    </p>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-lg p-4">
+                  <h5 class="font-medium text-yellow-700 mb-3">干预窗口识别</h5>
+                  <ul class="text-sm text-slate-warm-700 space-y-2">
+                    <li>• 鞍点稳定流形附近的初始条件对微小扰动极度敏感</li>
+                    <li>• 是政策干预的<strong>关键窗口</strong></li>
+                    <li>• 临界线位置决定政策力度和时机选择</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parameter Sensitivity -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">参数敏感性与阈值效应</h3>
+
+            <div class="bg-white rounded-lg p-8 shadow-sm mb-8">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">编辑信念强度的核心作用</h4>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-sage-50 rounded-lg p-4 text-center">
+                  <h5 class="font-medium text-sage-700 mb-2">强信念区域</h5>
+                  <div class="text-2xl font-bold text-sage-600 mb-1">β &gt; β*</div>
+                  <p class="text-xs text-slate-warm-600">系统收敛于(1,1)理想均衡</p>
+                </div>
+                <div class="bg-yellow-50 rounded-lg p-4 text-center">
+                  <h5 class="font-medium text-yellow-700 mb-2">中等信念区域</h5>
+                  <div class="text-2xl font-bold text-yellow-600 mb-1">β ≈ β*</div>
+                  <p class="text-xs text-slate-warm-600">双稳态，路径依赖</p>
+                </div>
+                <div class="bg-red-50 rounded-lg p-4 text-center">
+                  <h5 class="font-medium text-red-700 mb-2">弱信念区域</h5>
+                  <div class="text-2xl font-bold text-red-600 mb-1">β &lt; β*</div>
+                      <p class="text-xs text-slate-warm-600">收敛于(0,0)退化均衡</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-warm-50 rounded-lg p-6">
+                <h5 class="font-medium text-slate-warm-800 mb-4">临界阈值β*的管理学含义</h5>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div>
+                    <h6 class="font-medium text-sage-700 text-sm mb-2">突破阈值策略</h6>
+                    <ul class="text-xs text-slate-warm-600 space-y-1">
+                      <li>• 需要大规模、集中式的制度变革</li>
+                      <li>• 投入资源改变编辑群体的质量信念</li>
+                      <li>• 建立强有力的外部监督机制</li>
+                      <li>• 提供足够的激励和支持措施</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h6 class="font-medium text-sage-700 text-sm mb-2">维持阈值策略</h6>
+                    <ul class="text-xs text-slate-warm-600 space-y-1">
+                      <li>• 系统具有自我维持能力</li>
+                      <li>• 边际调整即可巩固成果</li>
+                      <li>• 注重质量文化的培育和传承</li>
+                      <li>• 防范外部冲击导致的信念动摇</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-calculator text-sage-600 mr-2"></i>
+                  成本收益比率阈值
+                </h4>
+                <div class="space-y-4">
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-1">作者成本收益比</h5>
+                    <div class="font-mono text-xs text-slate-warm-800">C<sub>H</sub>/(R<sub>H</sub>−R<sub>L</sub>)</div>
+                    <p class="text-xs text-slate-warm-600 mt-1">决定作者是否愿意投入高质量准备</p>
+                  </div>
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-1">编辑声誉损失比</h5>
+                    <div class="font-mono text-xs text-slate-warm-800">V<sub>H</sub>/V<sub>L</sub></div>
+                    <p class="text-xs text-slate-warm-600 mt-1">决定编辑维持严格标准的激励强度</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-exchange-alt text-sage-600 mr-2"></i>
+                  交叉弹性系数
+                </h4>
+                <p class="text-slate-warm-700 text-sm leading-relaxed mb-4">
+                  反映一方策略变化对另一方收益影响的敏感度，决定系统反馈机制的强度。
+                </p>
+                <div class="bg-slate-warm-50 rounded-lg p-3">
+                  <h5 class="font-medium text-slate-warm-800 text-sm mb-2">高交叉弹性</h5>
+                  <p class="text-xs text-slate-warm-600">系统对策略变化响应敏感，容易产生正反馈循环</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Mechanisms -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">动态演化机制的理论阐释</h3>
+
+            <div class="bg-white rounded-lg p-8 shadow-sm mb-8">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">正反馈与负反馈机制</h4>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-sage-50 rounded-lg p-6">
+                  <h5 class="font-semibold text-sage-700 mb-4">
+                    <i class="fas fa-arrow-up text-sage-600 mr-2"></i>
+                    正反馈循环（良性循环）
+                  </h5>
+                  <div class="mermaid-container">
+                    <div class="mermaid-controls">
+                      <button class="mermaid-control-btn zoom-in" title="放大">
+                        <i class="fas fa-search-plus"></i>
+                      </button>
+                      <button class="mermaid-control-btn zoom-out" title="缩小">
+                        <i class="fas fa-search-minus"></i>
+                      </button>
+                      <button class="mermaid-control-btn reset-zoom" title="重置">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                      </button>
+                      <button class="mermaid-control-btn fullscreen" title="全屏查看">
+                        <i class="fas fa-expand"></i>
+                      </button>
+                    </div>
+                    <div class="mermaid">
+                      graph TD
+                      A[&#34;高质量投稿↑&#34;] --&gt; B[&#34;编辑严格审稿收益↑&#34;]
+                      B --&gt; C[&#34;作者高质量投稿优势↑&#34;]
+                      C --&gt; A
+                      D[&#34;期刊声誉↑&#34;] --&gt; E[&#34;作者发表收益↑&#34;]
+                      E --&gt; F[&#34;质量投入激励↑&#34;]
+                      F --&gt; A
+                    </div>
+                  </div>
+                  <p class="text-sm text-slate-warm-700 mt-4">
+                    系统收敛于(1,1)理想均衡，学术传播可靠运行，最高地位授予正确且有用的研究。
+                  </p>
+                </div>
+
+                <div class="bg-red-50 rounded-lg p-6">
+                  <h5 class="font-semibold text-red-700 mb-4">
+                    <i class="fas fa-arrow-down text-red-600 mr-2"></i>
+                    负反馈循环（恶性循环）
+                  </h5>
+                  <div class="mermaid-container">
+                    <div class="mermaid-controls">
+                      <button class="mermaid-control-btn zoom-in" title="放大">
+                        <i class="fas fa-search-plus"></i>
+                      </button>
+                      <button class="mermaid-control-btn zoom-out" title="缩小">
+                        <i class="fas fa-search-minus"></i>
+                      </button>
+                      <button class="mermaid-control-btn reset-zoom" title="重置">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                      </button>
+                      <button class="mermaid-control-btn fullscreen" title="全屏查看">
+                        <i class="fas fa-expand"></i>
+                      </button>
+                    </div>
+                    <div class="mermaid">
+                      graph TD
+                      A[&#34;低质量投稿↑&#34;] --&gt; B[&#34;编辑放松标准&#34;]
+                      B --&gt; C[&#34;作者降低质量投入&#34;]
+                      C --&gt; A
+                      D[&#34;期刊声誉↓&#34;] --&gt; E[&#34;优质稿源流失&#34;]
+                      E --&gt; F[&#34;质量把关成本↑&#34;]
+                      F --&gt; B
+                    </div>
+                  </div>
+                  <p class="text-sm text-slate-warm-700 mt-4">
+                    系统收敛于(0,0)退化均衡，科学传播系统崩溃到应被放弃的程度。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-warm-50 rounded-lg p-8">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">路径依赖与锁定效应</h4>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                  <h5 class="font-medium text-slate-warm-800 mb-4">历史初始条件的重要性</h5>
+                  <p class="text-slate-warm-700 leading-relaxed mb-4">
+                    系统的长期结果不仅取决于当前参数，更取决于历史初始条件。期刊创办时的市场定位、首任主编的学术理念、早期作者群体的质量水平等因素通过路径依赖影响期刊的长期发展轨迹。
+                  </p>
+                  <div class="bg-white rounded-lg p-4">
+                    <h6 class="font-medium text-sage-700 mb-2">实证观察</h6>
+                    <p class="text-sm text-slate-warm-700">
+                      相似结构的期刊可能因历史偶然性而走向截然不同的命运，这解释了为什么有些期刊能够长期维持高质量标准，而有些则逐渐滑向低质量陷阱。
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <h5 class="font-medium text-slate-warm-800 mb-4">锁定效应的打破策略</h5>
+                  <div class="space-y-3">
+                    <div class="bg-white rounded-lg p-3">
+                      <h6 class="font-medium text-sage-700 text-sm mb-1">外部冲击</h6>
+                      <p class="text-xs text-slate-warm-600">重大政策变革、技术革新或声誉危机可能打破原有均衡</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                      <h6 class="font-medium text-sage-700 text-sm mb-1">协调行动</h6>
+                      <p class="text-xs text-slate-warm-600">多方利益相关者同时调整策略，推动系统跨越临界阈值</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                      <h6 class="font-medium text-sage-700 text-sm mb-1">渐进式改革</h6>
+                      <p class="text-xs text-slate-warm-600">在系统已接近阈值时，持续的小幅改进可能产生累积效应</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Policy Implications -->
+      <section id="policy-implications" class="py-16 px-8 bg-slate-warm-50">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="font-serif text-3xl font-semibold text-slate-warm-900 mb-12">政策启示与应用</h2>
+
+          <!-- Intervention Strategies -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">基于演化博弈的干预策略设计</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-user-graduate text-sage-600 mr-2"></i>
+                  作者端干预
+                </h4>
+                <div class="space-y-4">
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-2">提高高质量研究声誉回报</h5>
+                    <ul class="text-xs text-slate-warm-600 space-y-1">
+                      <li>• 建立学术声誉认证机制</li>
+                      <li>• 顶级期刊的学术溢价制度</li>
+                      <li>• 高质量研究成果的专项奖励</li>
+                    </ul>
+                  </div>
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-2">降低高质量准备成本</h5>
+                    <ul class="text-xs text-slate-warm-600 space-y-1">
+                      <li>• 研究方法培训和指导</li>
+                      <li>• 数据共享服务平台建设</li>
+                      <li>• 语言润色和格式规范支持</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-edit text-sage-600 mr-2"></i>
+                  编辑端干预
+                </h4>
+                <div class="space-y-4">
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-2">优化审稿流程</h5>
+                    <ul class="text-xs text-slate-warm-600 space-y-1">
+                      <li>• 结构化评审表格设计</li>
+                      <li>• 专业审稿人队伍培养</li>
+                      <li>• 人工智能辅助审稿工具</li>
+                    </ul>
+                  </div>
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-2">强化质量信念</h5>
+                    <ul class="text-xs text-slate-warm-600 space-y-1">
+                      <li>• 编辑培训和认证体系</li>
+                      <li>• 期刊质量评估和排名</li>
+                      <li>• 最佳实践案例分享</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-cogs text-sage-600 mr-2"></i>
+                  系统性干预
+                </h4>
+                <div class="space-y-4">
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-2">制度环境建设</h5>
+                    <ul class="text-xs text-slate-warm-600 space-y-1">
+                      <li>• 学术不端惩戒机制完善</li>
+                      <li>• 审稿流程透明化</li>
+                      <li>• 独立的期刊评估体系</li>
+                    </ul>
+                  </div>
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-2">协调机制设计</h5>
+                    <ul class="text-xs text-slate-warm-600 space-y-1">
+                      <li>• 多方利益相关者对话平台</li>
+                      <li>• 质量标准和规范统一</li>
+                      <li>• 激励相容的制度安排</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg p-8 shadow-sm">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">不同情景下的政策选择</h4>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="border-b-2 border-sage-300">
+                      <th class="text-left py-3 px-4 font-medium text-slate-warm-800">系统状态</th>
+                      <th class="text-center py-3 px-4 font-medium text-slate-warm-800">政策目标</th>
+                      <th class="text-center py-3 px-4 font-medium text-slate-warm-800">干预策略</th>
+                      <th class="text-center py-3 px-4 font-medium text-slate-warm-800">预期效果</th>
+                    </tr>
+                  </thead>
+                  <tbody class="text-slate-warm-700">
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4">低质量陷阱</td>
+                      <td class="py-3 px-4 text-center">突破阈值β*</td>
+                      <td class="py-3 px-4 text-center">集中式制度变革</td>
+                      <td class="py-3 px-4 text-center">系统跃迁至理想均衡</td>
+                    </tr>
+                    <tr class="border-b border-slate-warm-100">
+                      <td class="py-3 px-4">中间状态</td>
+                      <td class="py-3 px-4 text-center">扩大高质量吸引域</td>
+                      <td class="py-3 px-4 text-center">边际调整与协调</td>
+                      <td class="py-3 px-4 text-center">提高理想均衡收敛概率</td>
+                    </tr>
+                    <tr>
+                      <td class="py-3 px-4">理想状态</td>
+                      <td class="py-3 px-4 text-center">维持和自我强化</td>
+                      <td class="py-3 px-4 text-center">文化培育和制度巩固</td>
+                      <td class="py-3 px-4 text-center">长期稳定的高质量均衡</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Practical Applications -->
+          <div class="mb-16">
+            <h3 class="font-serif text-2xl font-semibold text-sage-700 mb-8">实践应用与案例分析</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-microscope text-sage-600 mr-2"></i>
+                  期刊质量治理案例
+                </h4>
+                <div class="space-y-4">
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-2">顶级期刊的成功经验</h5>
+                    <p class="text-xs text-slate-warm-600 mb-2">
+                      通过严格的同行评议、高标准的质量要求和有效的编辑培训，建立了自我维持的高质量均衡。
+                    </p>
+                    <div class="text-xs text-slate-warm-700">
+                      <strong>关键要素：</strong>编辑信念强度β &gt; β*，高质量稿源充足
+                    </div>
+                  </div>
+                  <div class="bg-red-50 rounded-lg p-3">
+                    <h5 class="font-medium text-red-700 text-sm mb-2">掠夺性期刊的警示</h5>
+                    <p class="text-xs text-slate-warm-600 mb-2">
+                      完全放弃质量把关，以快速发表换取作者付费，形成典型的(0,0)退化均衡。
+                    </p>
+                    <div class="text-xs text-slate-warm-700">
+                      <strong>关键特征：</strong>编辑信念强度β → 0，低质量稿源主导
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h4 class="font-semibold text-lg text-slate-warm-800 mb-4">
+                  <i class="fas fa-university text-sage-600 mr-2"></i>
+                  学科领域质量提升
+                </h4>
+                <div class="space-y-4">
+                  <div class="bg-sage-50 rounded-lg p-3">
+                    <h5 class="font-medium text-sage-700 text-sm mb-2">新兴学科的质量建设</h5>
+                    <p class="text-xs text-slate-warm-600 mb-2">
+                      通过建立明确的质量标准、培养专业的编辑队伍和营造质量文化，成功避免了低质量陷阱。
+                    </p>
+                    <div class="text-xs text-slate-warm-700">
+                      <strong>成功要素：</strong>早期介入，阈值突破策略
+                    </div>
+                  </div>
+                  <div class="bg-yellow-50 rounded-lg p-3">
+                    <h5 class="font-medium text-yellow-700 text-sm mb-2">传统学科的质量转型</h5>
+                    <p class="text-xs text-slate-warm-600 mb-2">
+                      面临既有低质量均衡的锁定效应，需要通过外部冲击和协调行动实现转型。
+                    </p>
+                    <div class="text-xs text-slate-warm-700">
+                      <strong>挑战：</strong>打破路径依赖，克服锁定效应
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-warm-50 rounded-lg p-8">
+              <h4 class="font-semibold text-xl text-slate-warm-800 mb-6">政策实施的关键成功因素</h4>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-lg p-4">
+                  <h5 class="font-medium text-sage-700 mb-3">
+                    <i class="fas fa-clock text-sage-600 mr-2"></i>
+                    时机选择
+                  </h5>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 系统接近临界阈值时介入</li>
+                    <li>• 利用外部冲击创造的机会窗口</li>
+                    <li>• 避免在低信念区域进行渐进式改革</li>
+                  </ul>
+                </div>
+
+                <div class="bg-white rounded-lg p-4">
+                  <h5 class="font-medium text-sage-700 mb-3">
+                    <i class="fas fa-users-cog text-sage-600 mr-2"></i>
+                    协调机制
+                  </h5>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 多方利益相关者共同参与</li>
+                    <li>• 建立有效的沟通和协调平台</li>
+                    <li>• 设计激励相容的制度安排</li>
+                  </ul>
+                </div>
+
+                <div class="bg-white rounded-lg p-4">
+                  <h5 class="font-medium text-sage-700 mb-3">
+                    <i class="fas fa-chart-line text-sage-600 mr-2"></i>
+                    持续监测
+                  </h5>
+                  <ul class="text-xs text-slate-warm-600 space-y-1">
+                    <li>• 关键参数的动态监测</li>
+                    <li>• 系统状态的实时评估</li>
+                    <li>• 政策效果的及时调整</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Conclusion -->
+      <section id="conclusion" class="py-16 px-8 bg-white">
+        <div class="max-w-4xl mx-auto">
+          <h2 class="font-serif text-3xl font-semibold text-slate-warm-900 mb-12">结论与展望</h2>
+
+          <div class="space-y-8">
+            <div class="bg-sage-50 rounded-lg p-8 border-l-4 border-sage-500">
+              <h3 class="font-serif text-xl font-semibold text-sage-800 mb-4">核心贡献总结</h3>
+              <div class="space-y-4 text-slate-warm-700">
+                <p class="leading-relaxed">
+                  本研究系统阐述了两方演化博弈在论文写作中的应用框架，从理论起源、核心原理、模型构建到结果解读，为学术质量治理提供了完整的分析工具。
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="bg-white rounded-lg p-4">
+                    <h4 class="font-medium text-sage-700 mb-2">理论贡献</h4>
+                    <ul class="text-sm space-y-1">
+                      <li>• 明确了编辑信念强度的临界阈值作用</li>
+                      <li>• 建立了学术质量治理的演化分析框架</li>
+                      <li>• 揭示了路径依赖和锁定效应的机制</li>
+                    </ul>
+                  </div>
+                  <div class="bg-white rounded-lg p-4">
+                    <h4 class="font-medium text-sage-700 mb-2">方法贡献</h4>
+                    <ul class="text-sm space-y-1">
+                      <li>• 系统化的模型构建步骤</li>
+                      <li>• 完整的稳定性分析工具</li>
+                      <li>• 实用的政策设计指导</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-warm-50 rounded-lg p-8">
+              <h3 class="font-serif text-xl font-semibold text-slate-warm-800 mb-4">未来研究方向</h3>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                  <h4 class="font-medium text-sage-700 mb-3">理论拓展</h4>
+                  <ul class="text-sm text-slate-warm-700 space-y-2">
+                    <li>• 多方博弈模型的构建与分析</li>
+                    <li>• 连续策略空间的深入研究</li>
+                    <li>• 异质性参与者的行为建模</li>
+                    <li>• 复杂网络环境下的演化动态</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="font-medium text-sage-700 mb-3">实证应用</h4>
+                  <ul class="text-sm text-slate-warm-700 space-y-2">
+                    <li>• 大规模期刊数据的实证检验</li>
+                    <li>• 跨学科领域的比较研究</li>
+                    <li>• 政策干预效果的长期追踪</li>
+                    <li>• 国际比较和本土化适应</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg p-8 shadow-sm">
+              <h3 class="font-serif text-xl font-semibold text-slate-warm-800 mb-4">实践意义</h3>
+              <p class="text-slate-warm-700 leading-relaxed mb-6">
+                两方演化博弈方法为学术质量治理提供了精准的政策切入点，通过识别关键参数、临界阈值和演化机制，帮助管理者设计更有效的干预策略，推动学术出版系统向理想均衡演化。
+              </p>
+
+              <div class="bg-sage-50 rounded-lg p-6">
+                <h4 class="font-medium text-sage-700 mb-3">核心启示</h4>
+                <div class="text-center text-lg font-serif italic text-sage-800">
+                  &#34;学术质量治理不是简单的资源投入问题，而是需要通过精准的政策设计，改变系统演化的动力学特征，引导其向理想均衡收敛。&#34;
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="bg-slate-warm-900 text-white py-12 px-8">
+        <div class="max-w-4xl mx-auto text-center">
+          <p class="text-slate-warm-300 mb-4">
+            本研究基于演化博弈论的两方互动模型，为学术质量治理提供理论框架和方法指导。
+          </p>
+          <div class="border-t border-slate-warm-700 pt-6">
+            <p class="text-sm text-slate-warm-400">
+              参考文献与数据来源请参见文中引用的相关研究。
+            </p>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#f6f7f6',
+                primaryTextColor: '#1e293b',
+                primaryBorderColor: '#5d6b5d',
+                lineColor: '#64748b',
+                sectionBkgColor: '#f8fafc',
+                altSectionBkgColor: '#f1f5f9',
+                gridColor: '#cbd5e1',
+                secondaryColor: '#e2e8f0',
+                tertiaryColor: '#f1f5f9',
+                background: '#ffffff',
+                mainBkg: '#f6f7f6',
+                secondBkg: '#e3e6e3',
+                tertiaryBkg: '#c7cdc7',
+                primaryBorderColor: '#5d6b5d',
+                primaryTextColor: '#1e293b',
+                secondaryTextColor: '#475569',
+                tertiaryTextColor: '#64748b',
+                lineColor: '#64748b',
+                textColor: '#1e293b',
+                THEME_COLOR_LIMIT: 12
+            },
+            flowchart: {
+                useMaxWidth: false,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20
+            },
+            fontFamily: 'Inter, sans-serif',
+            fontSize: 14
+        });
+        
+        // Initialize Mermaid Controls for zoom and pan
+        function initializeMermaidControls() {
+            const containers = document.querySelectorAll('.mermaid-container');
+
+            containers.forEach(container => {
+            const mermaidElement = container.querySelector('.mermaid');
+            let scale = 1;
+            let isDragging = false;
+            let startX, startY, translateX = 0, translateY = 0;
+
+            // 触摸相关状态
+            let isTouch = false;
+            let touchStartTime = 0;
+            let initialDistance = 0;
+            let initialScale = 1;
+            let isPinching = false;
+
+            // Zoom controls
+            const zoomInBtn = container.querySelector('.zoom-in');
+            const zoomOutBtn = container.querySelector('.zoom-out');
+            const resetBtn = container.querySelector('.reset-zoom');
+            const fullscreenBtn = container.querySelector('.fullscreen');
+
+            function updateTransform() {
+                mermaidElement.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+
+                if (scale > 1) {
+                container.classList.add('zoomed');
+                } else {
+                container.classList.remove('zoomed');
+                }
+
+                mermaidElement.style.cursor = isDragging ? 'grabbing' : 'grab';
+            }
+
+            if (zoomInBtn) {
+                zoomInBtn.addEventListener('click', () => {
+                scale = Math.min(scale * 1.25, 4);
+                updateTransform();
+                });
+            }
+
+            if (zoomOutBtn) {
+                zoomOutBtn.addEventListener('click', () => {
+                scale = Math.max(scale / 1.25, 0.3);
+                if (scale <= 1) {
+                    translateX = 0;
+                    translateY = 0;
+                }
+                updateTransform();
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                scale = 1;
+                translateX = 0;
+                translateY = 0;
+                updateTransform();
+                });
+            }
+
+            if (fullscreenBtn) {
+                fullscreenBtn.addEventListener('click', () => {
+                if (container.requestFullscreen) {
+                    container.requestFullscreen();
+                } else if (container.webkitRequestFullscreen) {
+                    container.webkitRequestFullscreen();
+                } else if (container.msRequestFullscreen) {
+                    container.msRequestFullscreen();
+                }
+                });
+            }
+
+            // Mouse Events
+            mermaidElement.addEventListener('mousedown', (e) => {
+                if (isTouch) return; // 如果是触摸设备，忽略鼠标事件
+
+                isDragging = true;
+                startX = e.clientX - translateX;
+                startY = e.clientY - translateY;
+                mermaidElement.style.cursor = 'grabbing';
+                updateTransform();
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging && !isTouch) {
+                translateX = e.clientX - startX;
+                translateY = e.clientY - startY;
+                updateTransform();
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isDragging && !isTouch) {
+                isDragging = false;
+                mermaidElement.style.cursor = 'grab';
+                updateTransform();
+                }
+            });
+
+            document.addEventListener('mouseleave', () => {
+                if (isDragging && !isTouch) {
+                isDragging = false;
+                mermaidElement.style.cursor = 'grab';
+                updateTransform();
+                }
+            });
+
+            // 获取两点之间的距离
+            function getTouchDistance(touch1, touch2) {
+                return Math.hypot(
+                touch2.clientX - touch1.clientX,
+                touch2.clientY - touch1.clientY
+                );
+            }
+
+            // Touch Events - 触摸事件处理
+            mermaidElement.addEventListener('touchstart', (e) => {
+                isTouch = true;
+                touchStartTime = Date.now();
+
+                if (e.touches.length === 1) {
+                // 单指拖动
+                isPinching = false;
+                isDragging = true;
+
+                const touch = e.touches[0];
+                startX = touch.clientX - translateX;
+                startY = touch.clientY - translateY;
+
+                } else if (e.touches.length === 2) {
+                // 双指缩放
+                isPinching = true;
+                isDragging = false;
+
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                initialDistance = getTouchDistance(touch1, touch2);
+                initialScale = scale;
+                }
+
+                e.preventDefault();
+            }, { passive: false });
+
+            mermaidElement.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && isDragging && !isPinching) {
+                // 单指拖动
+                const touch = e.touches[0];
+                translateX = touch.clientX - startX;
+                translateY = touch.clientY - startY;
+                updateTransform();
+
+                } else if (e.touches.length === 2 && isPinching) {
+                // 双指缩放
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                const currentDistance = getTouchDistance(touch1, touch2);
+
+                if (initialDistance > 0) {
+                    const newScale = Math.min(Math.max(
+                    initialScale * (currentDistance / initialDistance),
+                    0.3
+                    ), 4);
+                    scale = newScale;
+                    updateTransform();
+                }
+                }
+
+                e.preventDefault();
+            }, { passive: false });
+
+            mermaidElement.addEventListener('touchend', (e) => {
+                // 重置状态
+                if (e.touches.length === 0) {
+                isDragging = false;
+                isPinching = false;
+                initialDistance = 0;
+
+                // 延迟重置isTouch，避免鼠标事件立即触发
+                setTimeout(() => {
+                    isTouch = false;
+                }, 100);
+                } else if (e.touches.length === 1 && isPinching) {
+                // 从双指变为单指，切换为拖动模式
+                isPinching = false;
+                isDragging = true;
+
+                const touch = e.touches[0];
+                startX = touch.clientX - translateX;
+                startY = touch.clientY - translateY;
+                }
+
+                updateTransform();
+            });
+
+            mermaidElement.addEventListener('touchcancel', (e) => {
+                isDragging = false;
+                isPinching = false;
+                initialDistance = 0;
+
+                setTimeout(() => {
+                isTouch = false;
+                }, 100);
+
+                updateTransform();
+            });
+
+            // Enhanced wheel zoom with better center point handling
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const rect = container.getBoundingClientRect();
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const delta = e.deltaY > 0 ? 0.9 : 1.1;
+                const newScale = Math.min(Math.max(scale * delta, 0.3), 4);
+
+                // Adjust translation to zoom towards center
+                if (newScale !== scale) {
+                const scaleDiff = newScale / scale;
+                translateX = translateX * scaleDiff;
+                translateY = translateY * scaleDiff;
+                scale = newScale;
+
+                if (scale <= 1) {
+                    translateX = 0;
+                    translateY = 0;
+                }
+
+                updateTransform();
+                }
+            });
+
+            // Initialize display
+            updateTransform();
+            });
+        }
+
+        // Table of Contents active link tracking
+        function updateActiveLink() {
+            const sections = document.querySelectorAll('section[id]');
+            const tocLinks = document.querySelectorAll('.toc-link');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.pageYOffset >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            tocLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // Smooth scrolling for TOC links
+        document.querySelectorAll('.toc-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+                if (targetSection) {
+                    const offsetTop = targetSection.offsetTop - 20;
+                    window.scrollTo({
+                        top: offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Update active link on scroll
+        window.addEventListener('scroll', updateActiveLink);
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateActiveLink();
+            // Initialize mermaid controls after diagrams are rendered
+            setTimeout(initializeMermaidControls, 1000);
+        });
+    </script>
+  
+
+</body></html>
